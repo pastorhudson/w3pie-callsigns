@@ -9,6 +9,9 @@ each member with the FCC's amateur license data, and tells you what changed:
 - a license that has **expired or been canceled**, or **expires within 90 days**
 - a roster call sign that **isn't in the FCC data**, or is now held by
   **someone with a different name** (the call was probably reissued)
+- **GMRS calls** in the roster's GMRS column: expired, expiring, not found,
+  licensed to someone else, renewed under a new call, or missing from the
+  roster when the member holds one
 - members who **share a call sign** on the roster, small spelling slips in
   the Category column, and last names the FCC spells a little differently
 
@@ -33,6 +36,14 @@ of its files:
 | `EN.dat` | licensee name and FRN (FCC Registration Number) |
 | `AM.dat` | operator class, previous call sign and previous class |
 
+GMRS licenses come from the FCC's separate GMRS file,
+`https://data.fcc.gov/download/pub/uls/complete/l_gmrs.zip` (its `HD.dat` and
+`EN.dat`). A member is tied to a GMRS license by the FRN on their amateur
+license, or by the roster's GMRS call when the license is in their last name.
+A GMRS license covers the holder's family, so family members listed under one
+GMRS call are fine. If the GMRS file can't be downloaded, the amateur check
+still runs and the report says GMRS wasn't checked.
+
 A licensee keeps the same FRN when they get a new call sign, and a new license
 records the call sign it replaced. The check uses both to follow a member from
 their old call to the new one. Each member's FRN is saved in
@@ -48,7 +59,8 @@ is the better fit.
 
 The roster page needs a table with a heading row that includes **Call** and
 either **Last**/**First** or **Name**. A **Category** (or **Class**) column is
-checked against the license class. Other columns (#, GMRS, Anniversary) are
+checked against the license class, and a **GMRS** column against the FCC's GMRS
+licenses. Other columns (#, Anniversary) are
 kept as they are in the updated roster.
 
 To check a different page, set a repository variable named `ROSTER_URL`
@@ -66,7 +78,8 @@ On your own computer (Python 3.10 or newer, nothing to install):
 
 ```sh
 curl -fLo l_amat.zip https://data.fcc.gov/download/pub/uls/complete/l_amat.zip
-python -m w3pie_callsigns --uls l_amat.zip \
+curl -fLo l_gmrs.zip https://data.fcc.gov/download/pub/uls/complete/l_gmrs.zip
+python -m w3pie_callsigns --uls l_amat.zip --gmrs l_gmrs.zip \
   --roster-url https://w3pie.org/index.php/membership-roster/ --out out
 python -m unittest
 ```

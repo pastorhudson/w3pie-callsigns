@@ -47,6 +47,19 @@ def line(f):
         return f"- {who}: {f.old} expires {f.note}{_link(f.license)}"
     if f.kind == c.SHARED_CALL:
         return f"- {who} shares {m.call} with {f.note} on the roster"
+    if f.kind == c.GMRS_CHANGED:
+        return f"- {who}: new GMRS call sign {f.old} → {f.new}{_link(f.license)}"
+    if f.kind == c.GMRS_MISSING:
+        return f"- {who} ({m.call}): roster has no GMRS call; FCC shows {f.new}{_link(f.license)}"
+    if f.kind == c.GMRS_NOT_ACTIVE:
+        when = f" since {f.note}" if f.note else ""
+        return f"- {who}: GMRS {f.old} is {f.new} at the FCC{when}{_link(f.license)}"
+    if f.kind == c.GMRS_NOT_FOUND:
+        return f"- {who}: GMRS {f.old} isn't in the FCC GMRS license data"
+    if f.kind == c.GMRS_NAME_DIFFERS:
+        return f"- {who}: GMRS {f.old} is licensed to {f.new}{_link(f.license)}"
+    if f.kind == c.GMRS_EXPIRING:
+        return f"- {who}: GMRS {f.old} expires {f.note}{_link(f.license)}"
     if f.kind == c.NAME_SPELLING:
         return f"- {who} ({m.call}): the FCC spells the last name {f.new}{_link(f.license)}"
     if f.kind == c.SPELLING:
@@ -60,7 +73,7 @@ def counts(results):
     return updates, checks
 
 
-def markdown(results, data_date="", roster_source=""):
+def markdown(results, data_date="", roster_source="", gmrs_note=""):
     updates, checks = counts(results)
     out = ["# W3PIE roster check", ""]
     facts = [f"{len(results)} roster rows"]
@@ -69,6 +82,8 @@ def markdown(results, data_date="", roster_source=""):
     if data_date:
         facts.append(f"FCC data of {data_date}")
     out += [", ".join(facts) + ".", ""]
+    if gmrs_note:
+        out += [gmrs_note, ""]
     if not updates and not checks:
         out += ["Everyone on the roster matches the FCC data.", ""]
     sections = [
@@ -101,6 +116,8 @@ def updated_rows(results, headings):
             cols[m.call_col] = r.call
         if m.class_col:
             cols[m.class_col] = r.category
+        if m.gmrs_col:
+            cols[m.gmrs_col] = r.gmrs
         rows.append([cols.get(h, "") for h in headings])
     return rows
 

@@ -16,19 +16,19 @@ ROSTER_HTML = """
 <figure class="wp-block-table"><table><thead>
 <tr><th>#</th><th>Last</th><th>First</th><th>Call</th><th>GMRS</th><th>Category</th><th>Anniversary</th></tr>
 </thead><tbody>
-<tr><td>1</td><td>Aesoph</td><td>Michael</td><td>KC3GMG</td><td></td><td>General</td><td></td></tr>
+<tr><td>1</td><td>Aesoph</td><td>Michael</td><td>KC3GMG</td><td>WRAA111</td><td>General</td><td></td></tr>
 <tr><td>2</td><td>Bachinski</td><td>Eric</td><td>KC3QBT</td><td></td><td>Technician</td><td></td></tr>
-<tr><td>3</td><td>Barchiesi</td><td>Stephen</td><td>KB3IVK</td><td></td><td>General</td><td>2/4/2026</td></tr>
-<tr><td>4</td><td>Dorsey</td><td>Ann</td><td>KC3OLD</td><td></td><td>Extra</td><td></td></tr>
-<tr><td>5</td><td>Evans</td><td>Bob</td><td>N3EXP</td><td></td><td>General</td><td></td></tr>
+<tr><td>3</td><td>Barchiesi</td><td>Stephen</td><td>KB3IVK</td><td>WRCC333</td><td>General</td><td>2/4/2026</td></tr>
+<tr><td>4</td><td>Dorsey</td><td>Ann</td><td>KC3OLD</td><td>WRDD444</td><td>Extra</td><td></td></tr>
+<tr><td>5</td><td>Evans</td><td>Bob</td><td>N3EXP</td><td>WREE555</td><td>General</td><td></td></tr>
 <tr><td>6</td><td>Fry</td><td>Carl</td><td>KC3NONE</td><td></td><td>General</td><td></td></tr>
 <tr><td>7</td><td>Gage</td><td>Dina</td><td>KC3RE</td><td></td><td>General</td><td></td></tr>
 <tr><td>8</td><td>Hart</td><td>Cathy</td><td></td><td></td><td>Family member</td><td></td></tr>
 <tr><td>9</td><td>Ives</td><td>Joe</td><td>kc3typ</td><td></td><td>Technitian</td><td></td></tr>
-<tr><td>10</td><td>Poland</td><td>Harold</td><td>KB3OQH</td><td></td><td>Advanced</td><td></td></tr>
-<tr><td>11</td><td>Poland</td><td>Ginger</td><td>KB3OQH</td><td></td><td>Advanced</td><td></td></tr>
-<tr><td>12</td><td>Quinn</td><td>Pat</td><td>W3SOON</td><td></td><td>Extra</td><td></td></tr>
-<tr><td>13</td><td>Ross</td><td>Lee</td><td>KC3NEW</td><td></td><td></td><td></td></tr>
+<tr><td>10</td><td>Poland</td><td>Harold</td><td>KB3OQH</td><td>WRPP666</td><td>Advanced</td><td></td></tr>
+<tr><td>11</td><td>Poland</td><td>Ginger</td><td>KB3OQH</td><td>WRPP666</td><td>Advanced</td><td></td></tr>
+<tr><td>12</td><td>Quinn</td><td>Pat</td><td>W3SOON</td><td>WRQQ777</td><td>Extra</td><td></td></tr>
+<tr><td>13</td><td>Ross</td><td>Lee</td><td>KC3NEW</td><td>WROLD88</td><td></td><td></td></tr>
 <tr><td>14</td><td>Mathews</td><td>Bill</td><td>KD3DBL</td><td></td><td>Technician</td><td></td></tr>
 </tbody></table></figure>
 <p>Not all members are pictured.</p>
@@ -60,6 +60,23 @@ LICENSES = [
     dict(usi="12", call="K3XYZ", first="No", last="Body", frn="0000000012", cls="T"),
 ]
 
+GMRS = [
+    dict(usi="101", call="WRAA111", first="Michael", last="Aesoph", frn="0000000001"),
+    # Bachinski has a GMRS license the roster doesn't list.
+    dict(usi="102", call="WRBB222", first="Eric", last="Bachinski", frn="0000000002"),
+    dict(usi="103", call="WRCC333", first="Stephen", last="Barchiesi", frn="0000000003", status="E",
+         expire="05/01/2026"),
+    dict(usi="105", call="WREE555", first="Zed", last="Stranger", frn="0000000099"),
+    # Harold's license; Ginger, his family, is listed under it too.
+    dict(usi="109", call="WRPP666", first="Harold", last="Poland", frn="0000000009"),
+    dict(usi="110", call="WRQQ777", first="Pat", last="Quinn", frn="0000000010", expire="01/15/2027"),
+    # Ross let WROLD88 expire and later got WRNEW99.
+    dict(usi="111", call="WROLD88", first="Lee", last="Ross", frn="0000000011", status="E",
+         grant="01/01/2014", expire="01/01/2024"),
+    dict(usi="112", call="WRNEW99", first="Lee", last="Ross", frn="0000000011", grant="06/01/2025",
+         expire="06/01/2035"),
+]
+
 STATE = {
     "dorsey|ann": {"frn": "0000000005", "call": "KC3OLD"},
     # Saved by an earlier version that read Harold's license as Ginger's.
@@ -71,7 +88,11 @@ def run():
     members, headings = roster.from_html(ROSTER_HTML)
     calls = [m.call for m in members] + [s["call"] for s in STATE.values()]
     index = uls.load(make_zip(LICENSES), calls, [s["frn"] for s in STATE.values()])
-    return members, headings, compare.check(members, index, STATE, today=TODAY)
+    results = compare.check(members, index, STATE, today=TODAY)
+    gindex = uls.load(make_zip(GMRS, gmrs=True), [m.gmrs for m in members if m.gmrs],
+                      [r.license.frn for r in results if r.license is not None])
+    compare.check_gmrs(results, gindex, today=TODAY)
+    return members, headings, results
 
 
 def kinds(results, last, first=None):
@@ -220,7 +241,7 @@ class CheckTest(unittest.TestCase):
         self.assertIn("**Stephen Barchiesi**: new call sign KB3IVK → W3SB", md)
         self.assertIn("**Eric Bachinski** (KC3QBT): Technician → General", md)
         self.assertIn("licKey=4", md)
-        self.assertIn("## Update the roster (6)", md)
+        self.assertIn("## Update the roster (8)", md)
         self.assertIn("**Bill Mathews** (KD3DBL): the FCC spells the last name Matthews", md)
         self.assertIn("Not checked (no call sign on the roster): Cathy Hart.", md)
 
@@ -228,10 +249,70 @@ class CheckTest(unittest.TestCase):
         text = report.roster_csv(self.results, self.headings)
         lines = text.splitlines()
         self.assertEqual(lines[0], "#,Last,First,Call,GMRS,Category,Anniversary")
-        self.assertEqual(lines[3], "3,Barchiesi,Stephen,W3SB,,Extra,2/4/2026")
+        self.assertEqual(lines[3], "3,Barchiesi,Stephen,W3SB,WRCC333,Extra,2/4/2026")
         self.assertEqual(lines[9], "9,Ives,Joe,KC3TYP,,Technician,")
         html = report.roster_html(self.results, self.headings)
         self.assertIn("<td>W3SB</td>", html)
+
+
+class GmrsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.members, cls.headings, cls.results = run()
+
+    def gmrs(self, last, first=None):
+        found, r = kinds(self.results, last, first)
+        return {k: v for k, v in found.items() if k.startswith("gmrs")}, r
+
+    def test_reads_column(self):
+        self.assertEqual(self.members[0].gmrs, "WRAA111")
+
+    def test_unchanged(self):
+        self.assertEqual(self.gmrs("Aesoph")[0], {})
+
+    def test_missing_from_roster(self):
+        found, r = self.gmrs("Bachinski")
+        self.assertEqual(found["gmrs_missing"].new, "WRBB222")
+        self.assertEqual(r.gmrs, "WRBB222")
+
+    def test_expired(self):
+        found, r = self.gmrs("Barchiesi")
+        self.assertEqual(found["gmrs_not_active"].new, "Expired")
+        self.assertEqual(r.gmrs, "WRCC333")
+
+    def test_not_found(self):
+        self.assertIn("gmrs_not_found", self.gmrs("Dorsey")[0])
+
+    def test_someone_else(self):
+        found, r = self.gmrs("Evans")
+        self.assertEqual(found["gmrs_name_differs"].new, "Zed Stranger")
+        self.assertEqual(r.gmrs, "WREE555")
+
+    def test_family_share(self):
+        self.assertEqual(self.gmrs("Poland", "Harold")[0], {})
+        self.assertEqual(self.gmrs("Poland", "Ginger")[0], {})
+
+    def test_expiring(self):
+        self.assertEqual(self.gmrs("Quinn")[0]["gmrs_expiring"].note, "2027-01-15")
+
+    def test_new_call(self):
+        found, r = self.gmrs("Ross")
+        self.assertEqual((found["gmrs_changed"].old, found["gmrs_changed"].new), ("WROLD88", "WRNEW99"))
+        self.assertEqual(r.gmrs, "WRNEW99")
+
+    def test_report_and_roster(self):
+        md = report.markdown(self.results)
+        self.assertIn("**Lee Ross**: new GMRS call sign WROLD88 → WRNEW99", md)
+        self.assertIn("**Eric Bachinski** (KC3QBT): roster has no GMRS call; FCC shows WRBB222", md)
+        self.assertIn("**Bob Evans**: GMRS WREE555 is licensed to Zed Stranger", md)
+        lines = report.roster_csv(self.results, self.headings).splitlines()
+        self.assertEqual(lines[2], "2,Bachinski,Eric,KC3QBT,WRBB222,General,")
+        self.assertEqual(lines[13], "13,Ross,Lee,KC3NEW,WRNEW99,Technician,")
+
+    def test_state_keeps_gmrs(self):
+        state = compare.new_state(self.results, today=TODAY)
+        self.assertEqual(state["ross|lee"]["gmrs"], "WRNEW99")
+        self.assertNotIn("gmrs", state["barchiesi|stephen"])
 
 
 class CliTest(unittest.TestCase):
@@ -248,12 +329,15 @@ class CliTest(unittest.TestCase):
                 json.dump({"members": STATE}, f)
             os.makedirs(os.path.dirname(state_path))
             os.replace(os.path.join(tmp, "seed.json"), state_path)
+            gmrs_path = os.path.join(tmp, "l_gmrs.zip")
+            with open(gmrs_path, "wb") as f:
+                f.write(make_zip(GMRS, gmrs=True).read())
             out = os.path.join(tmp, "out")
-            code = cli.main(["--uls", uls_path, "--roster-file", roster_path, "--state", state_path,
-                             "--write-state", "--out", out])
+            code = cli.main(["--uls", uls_path, "--gmrs", gmrs_path, "--roster-file", roster_path,
+                             "--state", state_path, "--write-state", "--out", out])
             self.assertEqual(code, 0)
             summary = json.load(open(os.path.join(out, "summary.json")))
-            self.assertEqual(summary, {"members": 14, "updates": 6, "checks": 7})
+            self.assertEqual(summary, {"members": 14, "updates": 8, "checks": 11})
             saved = json.load(open(state_path))["members"]
             self.assertEqual(saved["dorsey|ann"]["call"], "AD3NEW")
             # Ginger is listed under Harold's call: she must not keep his FRN.

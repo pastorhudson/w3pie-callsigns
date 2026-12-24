@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 
 CALL_HEADINGS = ("call", "call sign", "callsign")
 CLASS_HEADINGS = ("category", "class", "license class", "license")
+GMRS_HEADINGS = ("gmrs", "gmrs call", "gmrs call sign", "gmrs callsign")
 
 
 @dataclass
@@ -24,10 +25,15 @@ class Member:
     last_col: str = ""
     first_col: str = ""
     name_col: str = ""
+    gmrs_col: str = ""
 
     @property
     def call(self):
         return "".join(self.columns.get(self.call_col, "").split()).upper()
+
+    @property
+    def gmrs(self):
+        return "".join(self.columns.get(self.gmrs_col, "").split()).upper() if self.gmrs_col else ""
 
     @property
     def category(self):
@@ -121,6 +127,7 @@ def from_rows(rows):
     last_col = _pick(headings, ("last", "last name", "surname"))
     first_col = _pick(headings, ("first", "first name"))
     name_col = _pick(headings, ("name", "full name"))
+    gmrs_col = _pick(headings, GMRS_HEADINGS)
     members = []
     for n, cells in enumerate(rows[1:], start=1):
         if not any(c.strip() for c in cells):
@@ -135,6 +142,7 @@ def from_rows(rows):
                 last_col=last_col,
                 first_col=first_col,
                 name_col=name_col,
+                gmrs_col=gmrs_col,
             )
         )
     return members, headings
