@@ -9,8 +9,8 @@ each member with the FCC's amateur license data, and tells you what changed:
 - a license that has **expired or been canceled**, or **expires within 90 days**
 - a roster call sign that **isn't in the FCC data**, or is now held by
   **someone with a different name** (the call was probably reissued)
-- members who **share a call sign** on the roster, and small spelling slips in
-  the Category column
+- members who **share a call sign** on the roster, small spelling slips in
+  the Category column, and last names the FCC spells a little differently
 
 Nothing on w3pie.org is changed. The results come back two ways:
 
