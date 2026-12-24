@@ -47,7 +47,10 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
   rename it; the plugin only renames a page still called "Roster Changes".
 - adds **Tools → Roster Check**, which shows the same list, fetches new results
   on demand, and lists the changes for the roster page (call sign, class, GMRS)
-  with a tick box each. **Apply ticked changes** edits just those cells of the
+  with a tick box each. **Tick all** and **Untick all** set every box, and a
+  box for each kind of change (new call signs, license class changes, GMRS
+  calls, spelling fixes) ticks or unticks all of that kind.
+  **Apply ticked changes** edits just those cells of the
   roster table. A cell is changed only while it still holds the value the check
   saw, and the page keeps a revision so it can be undone. Nothing changes on
   the roster page until someone presses the button.

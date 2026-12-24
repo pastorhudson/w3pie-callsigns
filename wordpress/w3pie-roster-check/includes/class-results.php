@@ -20,6 +20,14 @@ final class Results {
 	const STATUS      = 'w3pie_roster_check_status';
 	const SECTIONS    = array( 'update', 'check', 'tidy', 'names' );
 
+	/** Kinds of roster page change, in the order the Tools screen lists them. */
+	const GROUPS = array(
+		'call'     => 'New call signs',
+		'class'    => 'License class changes',
+		'gmrs'     => 'GMRS calls',
+		'spelling' => 'Category spelling fixes',
+	);
+
 	/**
 	 * Check a decoded results document and keep only the fields we use, as
 	 * plain strings. Anything else in the file is ignored.
@@ -56,7 +64,8 @@ final class Results {
 			if ( ! is_array( $edit ) || '' === $str( $edit, 'last', 120 ) || '' === $str( $edit, 'column', 60 ) ) {
 				continue;
 			}
-			$edits[] = array(
+			$clean   = array(
+				'group'  => $str( $edit, 'group', 20 ),
 				'row'    => isset( $edit['row'] ) ? (int) $edit['row'] : 0,
 				'last'   => $str( $edit, 'last', 120 ),
 				'first'  => $str( $edit, 'first', 120 ),
@@ -64,6 +73,10 @@ final class Results {
 				'from'   => $str( $edit, 'from', 120 ),
 				'to'     => $str( $edit, 'to', 120 ),
 			);
+			if ( ! isset( self::GROUPS[ $clean['group'] ] ) ) {
+				$clean['group'] = self::group_for( $clean );
+			}
+			$edits[] = $clean;
 		}
 		$counts     = isset( $data['counts'] ) && is_array( $data['counts'] ) ? $data['counts'] : array();
 		$not_listed = array();
@@ -83,6 +96,25 @@ final class Results {
 			'not_checked'    => $not_listed,
 			'edits'          => $edits,
 		);
+	}
+
+	/**
+	 * The kind of an edit from a results file made before edits carried one.
+	 *
+	 * @param array $edit Edit.
+	 * @return string One of the GROUPS keys.
+	 */
+	public static function group_for( $edit ) {
+		$column = strtolower( $edit['column'] );
+		if ( false !== strpos( $column, 'gmrs' ) ) {
+			return 'gmrs';
+		}
+		if ( false !== strpos( $column, 'call' ) ) {
+			return 'call';
+		}
+		$from = strtolower( preg_replace( '/[^a-z]/i', '', $edit['from'] ) );
+		$to   = strtolower( preg_replace( '/[^a-z]/i', '', $edit['to'] ) );
+		return ( strlen( $from ) >= 3 && 0 === strpos( $to, substr( $from, 0, 3 ) ) ) ? 'spelling' : 'class';
 	}
 
 	/**
