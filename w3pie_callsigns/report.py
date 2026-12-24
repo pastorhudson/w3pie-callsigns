@@ -1,8 +1,11 @@
 """Write the report and the updated roster."""
 
 import csv
+import datetime as dt
 import html
 import io
+import json
+import re
 
 from . import compare as c
 
@@ -139,3 +142,76 @@ def roster_html(results, headings):
         out.append("<tr>" + "".join(f"<td>{html.escape(v)}</td>" for v in row) + "</tr>")
     out += ["</tbody>", "</table></figure>", ""]
     return "\n".join(out)
+
+
+SECTIONS = (
+    ("update", c.UPDATES),
+    ("check", c.CHECKS),
+    ("tidy", c.TIDY),
+    ("names", c.NAMES),
+)
+
+_LINK = re.compile(r" \(\[FCC\]\((https://[^)\s]+)\)\)$")
+
+
+def item(f):
+    """One finding as plain text plus its FCC link, for the WordPress plugin."""
+    text = line(f)[2:].replace("**", "")
+    url = ""
+    m = _LINK.search(text)
+    if m:
+        url, text = m.group(1), text[: m.start()]
+    return text, url
+
+
+def edits(results, headings):
+    """Cell changes for the roster page: row, member name, column, from, to."""
+    out = []
+    for r, row in zip(results, updated_rows(results, headings)):
+        m = r.member
+        for heading, new in zip(headings, row):
+            if heading not in (m.call_col, m.class_col, m.gmrs_col) or not heading:
+                continue
+            old = m.columns.get(heading, "")
+            if new != old:
+                out.append({
+                    "row": m.row,
+                    "last": m.last,
+                    "first": m.first,
+                    "column": heading.strip(),
+                    "from": old,
+                    "to": new,
+                })
+    return out
+
+
+def findings_json(results, headings, data_date="", gmrs_date="", roster_source="", generated=None):
+    """Everything the W3PIE Roster Check plugin needs, as one JSON document."""
+    updates, checks = counts(results)
+    items = []
+    for section, kinds in SECTIONS:
+        for r in results:
+            for f in r.findings:
+                if f.kind in kinds:
+                    text, url = item(f)
+                    items.append({
+                        "section": section,
+                        "kind": f.kind,
+                        "row": f.member.row,
+                        "name": _who(f.member),
+                        "text": text,
+                        "fcc_url": url,
+                    })
+    no_call = [_who(r.member) for r in results for f in r.findings if f.kind == c.NO_CALL]
+    doc = {
+        "version": 1,
+        "generated": generated or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fcc_data_date": data_date,
+        "gmrs_data_date": gmrs_date,
+        "roster_source": roster_source,
+        "counts": {"members": len(results), "updates": updates, "checks": checks},
+        "items": items,
+        "not_checked": no_call,
+        "edits": edits(results, headings),
+    }
+    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"

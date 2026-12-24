@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest -v
+      - name: WordPress plugin tests
+        run: php wordpress/w3pie-roster-check/tests/run.php
 
   check:
     needs: tests
@@ -96,13 +98,15 @@ jobs:
           name: roster-check
           path: out/
 
-      - name: Save member FRNs
+      - name: Save member FRNs and the results for the website
         if: github.event_name != 'pull_request'
         run: |
-          if git status --porcelain data/members.json | grep -q .; then
+          # data/findings.json is what the W3PIE Roster Check plugin reads.
+          cp out/findings.json data/findings.json
+          if git status --porcelain data/members.json data/findings.json | grep -q .; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/members.json
+            git add data/members.json data/findings.json
             git commit -m "Update member list from FCC data"
             git push
           fi

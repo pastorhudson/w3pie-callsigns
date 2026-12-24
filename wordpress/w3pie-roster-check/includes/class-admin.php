@@ -1,0 +1,324 @@
+<?php
+/**
+ * Tools > Roster Check: the latest results, a button to fetch them now, the
+ * settings, and the changes to apply to the roster page.
+ *
+ * @package W3PIE_Roster_Check
+ */
+
+namespace W3PIE\RosterCheck;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Admin screen.
+ */
+final class Admin {
+
+	const SLUG = 'w3pie-roster-check';
+
+	/**
+	 * Register hooks.
+	 */
+	public static function hooks() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_post_w3pie_roster_check_fetch', array( __CLASS__, 'handle_fetch' ) );
+		add_action( 'admin_post_w3pie_roster_check_apply', array( __CLASS__, 'handle_apply' ) );
+		add_action( 'admin_post_w3pie_roster_check_settings', array( __CLASS__, 'handle_settings' ) );
+	}
+
+	/**
+	 * Add the Tools menu item.
+	 */
+	public static function menu() {
+		add_management_page(
+			__( 'Roster Check', 'w3pie-roster-check' ),
+			__( 'Roster Check', 'w3pie-roster-check' ),
+			'edit_pages',
+			self::SLUG,
+			array( __CLASS__, 'render' )
+		);
+	}
+
+	/**
+	 * The roster page: the one chosen in settings, or the page at
+	 * /membership-roster/.
+	 *
+	 * @return \WP_Post|null
+	 */
+	public static function roster_page() {
+		$id   = (int) get_option( 'w3pie_roster_check_roster_page', 0 );
+		$post = $id ? get_post( $id ) : null;
+		if ( ! $post || 'page' !== $post->post_type ) {
+			$post = get_page_by_path( 'membership-roster' );
+		}
+		return $post instanceof \WP_Post ? $post : null;
+	}
+
+	/**
+	 * Address of this screen, with an optional notice key.
+	 *
+	 * @param string $notice Notice key.
+	 * @return string
+	 */
+	private static function url( $notice = '' ) {
+		$url = admin_url( 'tools.php?page=' . self::SLUG );
+		return '' === $notice ? $url : add_query_arg( 'w3pie_notice', $notice, $url );
+	}
+
+	/**
+	 * "Check for new results now".
+	 */
+	public static function handle_fetch() {
+		if ( ! current_user_can( 'edit_pages' ) ) {
+			wp_die( esc_html__( 'You can\'t do that.', 'w3pie-roster-check' ), 403 );
+		}
+		check_admin_referer( 'w3pie_roster_check_fetch' );
+		$result = Results::fetch();
+		wp_safe_redirect( self::url( is_wp_error( $result ) ? 'fetch_failed' : 'fetched' ) );
+		exit;
+	}
+
+	/**
+	 * Save the settings.
+	 */
+	public static function handle_settings() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You can\'t do that.', 'w3pie-roster-check' ), 403 );
+		}
+		check_admin_referer( 'w3pie_roster_check_settings' );
+		$page = isset( $_POST['roster_page'] ) ? absint( wp_unslash( $_POST['roster_page'] ) ) : 0;
+		update_option( 'w3pie_roster_check_roster_page', $page, false );
+		$url = isset( $_POST['results_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['results_url'] ) ), array( 'https' ) ) : '';
+		update_option( 'w3pie_roster_check_url', $url === Results::DEFAULT_URL ? '' : $url, false );
+		wp_safe_redirect( self::url( 'saved' ) );
+		exit;
+	}
+
+	/**
+	 * Apply the ticked changes to the roster page.
+	 */
+	public static function handle_apply() {
+		check_admin_referer( 'w3pie_roster_check_apply' );
+		$page = self::roster_page();
+		if ( ! $page || ! current_user_can( 'edit_post', $page->ID ) ) {
+			wp_die( esc_html__( 'You can\'t edit the roster page.', 'w3pie-roster-check' ), 403 );
+		}
+		$results = Results::stored();
+		$seen    = isset( $_POST['generated'] ) ? sanitize_text_field( wp_unslash( $_POST['generated'] ) ) : '';
+		if ( empty( $results['generated'] ) || $seen !== $results['generated'] ) {
+			// New results arrived after the screen was drawn: show them first.
+			wp_safe_redirect( self::url( 'results_changed' ) );
+			exit;
+		}
+		$all     = isset( $results['edits'] ) ? $results['edits'] : array();
+		$picked  = isset( $_POST['edits'] ) && is_array( $_POST['edits'] ) ? array_map( 'absint', wp_unslash( $_POST['edits'] ) ) : array();
+		$edits   = array();
+		foreach ( $picked as $n ) {
+			if ( isset( $all[ $n ] ) ) {
+				$edits[ $n ] = $all[ $n ];
+			}
+		}
+		if ( ! $edits ) {
+			wp_safe_redirect( self::url( 'none_picked' ) );
+			exit;
+		}
+		$out     = Roster_Table::apply( $page->post_content, $edits );
+		$applied = 0;
+		foreach ( $out['results'] as $r ) {
+			$applied += 'applied' === $r['status'] ? 1 : 0;
+		}
+		if ( $applied ) {
+			// Saved as a normal edit, so the page keeps a revision to go back to.
+			wp_update_post(
+				array(
+					'ID'           => $page->ID,
+					'post_content' => wp_slash( $out['content'] ),
+				)
+			);
+			do_action( 'litespeed_purge_post', $page->ID );
+		}
+		set_transient( 'w3pie_roster_check_applied_' . get_current_user_id(), array( 'applied' => $applied, 'results' => $out['results'], 'edits' => $edits ), 300 );
+		wp_safe_redirect( self::url( 'applied' ) );
+		exit;
+	}
+
+	/**
+	 * Draw the screen.
+	 */
+	public static function render() {
+		if ( ! current_user_can( 'edit_pages' ) ) {
+			return;
+		}
+		$results = Results::stored();
+		$status  = get_option( Results::STATUS, array() );
+		$status  = is_array( $status ) ? $status : array();
+		$page    = self::roster_page();
+		$report  = (int) get_option( Report_Page::OPTION, 0 );
+		echo '<div class="wrap"><h1>' . esc_html__( 'Roster Check', 'w3pie-roster-check' ) . '</h1>';
+
+		self::notice();
+
+		echo '<p>' . esc_html__( 'Every Monday a check on GitHub compares the membership roster with the FCC\'s license data. This screen shows its latest results, which are also on a private page that only signed-in editors and administrators can see. Nothing on the roster page changes until you apply it below.', 'w3pie-roster-check' ) . '</p>';
+
+		echo '<p>';
+		if ( ! empty( $status['fetched'] ) ) {
+			/* translators: %s: time ago */
+			echo esc_html( sprintf( __( 'Results last fetched %s ago.', 'w3pie-roster-check' ), human_time_diff( (int) $status['fetched'] ) ) ) . ' ';
+		}
+		if ( ! empty( $results['generated'] ) ) {
+			/* translators: %s: date */
+			echo esc_html( sprintf( __( 'The check ran on %s.', 'w3pie-roster-check' ), substr( $results['generated'], 0, 10 ) ) ) . ' ';
+		}
+		if ( $report && get_post( $report ) ) {
+			echo '<a href="' . esc_url( get_permalink( $report ) ) . '">' . esc_html__( 'Open the private Roster Changes page', 'w3pie-roster-check' ) . '</a>';
+		}
+		echo '</p>';
+		if ( ! empty( $status['error'] ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html( $status['error'] ) . '</p></div>';
+		}
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'w3pie_roster_check_fetch' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_fetch">';
+		submit_button( __( 'Check for new results now', 'w3pie-roster-check' ), 'secondary', 'submit', false );
+		echo '</form>';
+
+		self::render_apply( $results, $page );
+
+		echo '<h2>' . esc_html__( 'Latest results', 'w3pie-roster-check' ) . '</h2>';
+		$html = Report_Page::render( $results );
+		echo wp_kses_post( preg_replace( '#<!-- /?wp:html -->#', '', $html ) );
+
+		if ( current_user_can( 'manage_options' ) ) {
+			self::render_settings( $page );
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * The notice after an action.
+	 */
+	private static function notice() {
+		$key = isset( $_GET['w3pie_notice'] ) ? sanitize_key( wp_unslash( $_GET['w3pie_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- display only.
+		$messages = array(
+			'fetched'      => array( 'success', __( 'Fetched the latest results.', 'w3pie-roster-check' ) ),
+			'fetch_failed' => array( 'error', __( 'Couldn\'t fetch the results. The reason is below.', 'w3pie-roster-check' ) ),
+			'saved'        => array( 'success', __( 'Settings saved.', 'w3pie-roster-check' ) ),
+			'none_picked'  => array( 'warning', __( 'No changes were ticked, so the roster page wasn\'t changed.', 'w3pie-roster-check' ) ),
+			'results_changed' => array( 'warning', __( 'New results arrived, so nothing was changed. Look over the list below and apply again.', 'w3pie-roster-check' ) ),
+		);
+		if ( isset( $messages[ $key ] ) ) {
+			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $messages[ $key ][0] ), esc_html( $messages[ $key ][1] ) );
+		}
+		if ( 'applied' === $key ) {
+			$done = get_transient( 'w3pie_roster_check_applied_' . get_current_user_id() );
+			if ( is_array( $done ) ) {
+				delete_transient( 'w3pie_roster_check_applied_' . get_current_user_id() );
+				/* translators: %d: number of changes */
+				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( _n( 'Applied %d change to the roster page. The page keeps a revision, so it can be undone from its Revisions.', 'Applied %d changes to the roster page. The page keeps a revision, so they can be undone from its Revisions.', $done['applied'], 'w3pie-roster-check' ), $done['applied'] ) ) . '</p>';
+				$skipped = array();
+				foreach ( $done['results'] as $n => $r ) {
+					if ( 'applied' !== $r['status'] && isset( $done['edits'][ $n ] ) ) {
+						$e         = $done['edits'][ $n ];
+						$skipped[] = '<li>' . esc_html( trim( $e['first'] . ' ' . $e['last'] ) . ', ' . $e['column'] . ': ' . $r['reason'] ) . '</li>';
+					}
+				}
+				if ( $skipped ) {
+					echo '<p>' . esc_html__( 'Not changed:', 'w3pie-roster-check' ) . '</p><ul>' . implode( '', $skipped ) . '</ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+				}
+				echo '</div>';
+			}
+		}
+	}
+
+	/**
+	 * The list of changes to apply, each with a tick box.
+	 *
+	 * @param array         $results Stored results.
+	 * @param \WP_Post|null $page    Roster page.
+	 */
+	private static function render_apply( $results, $page ) {
+		echo '<h2>' . esc_html__( 'Changes for the roster page', 'w3pie-roster-check' ) . '</h2>';
+		$edits = isset( $results['edits'] ) ? $results['edits'] : array();
+		if ( ! $edits ) {
+			echo '<p>' . esc_html__( 'The latest results have no changes for the roster page.', 'w3pie-roster-check' ) . '</p>';
+			return;
+		}
+		if ( ! $page ) {
+			echo '<p>' . esc_html__( 'Choose the roster page in the settings below to apply changes.', 'w3pie-roster-check' ) . '</p>';
+			return;
+		}
+		// Try them on the page as it is now, to show which would apply.
+		$preview = Roster_Table::apply( $page->post_content, $edits );
+		$can     = current_user_can( 'edit_post', $page->ID );
+		echo '<p>';
+		/* translators: %s: page title */
+		echo esc_html( sprintf( __( 'Roster page: %s.', 'w3pie-roster-check' ), get_the_title( $page ) ) ) . ' ';
+		echo esc_html__( 'Only the ticked cells change, and only while they still hold the value the check saw.', 'w3pie-roster-check' );
+		echo '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'w3pie_roster_check_apply' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_apply">';
+		echo '<input type="hidden" name="generated" value="' . esc_attr( isset( $results['generated'] ) ? $results['generated'] : '' ) . '">';
+		echo '<table class="widefat striped"><thead><tr><th style="width:2em"></th><th>' . esc_html__( 'Member', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Column', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Now', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Change to', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Status', 'w3pie-roster-check' ) . '</th></tr></thead><tbody>';
+		$ready = 0;
+		foreach ( $edits as $n => $e ) {
+			$r  = $preview['results'][ $n ];
+			$ok = 'applied' === $r['status'];
+			$ready += $ok ? 1 : 0;
+			echo '<tr><td>';
+			if ( $ok && $can ) {
+				echo '<input type="checkbox" name="edits[]" value="' . esc_attr( $n ) . '" checked aria-label="' . esc_attr( trim( $e['first'] . ' ' . $e['last'] ) . ' ' . $e['column'] ) . '">';
+			}
+			echo '</td><td>' . esc_html( trim( $e['first'] . ' ' . $e['last'] ) ) . '</td>';
+			echo '<td>' . esc_html( $e['column'] ) . '</td>';
+			echo '<td>' . ( '' === $e['from'] ? '<em>' . esc_html__( 'empty', 'w3pie-roster-check' ) . '</em>' : esc_html( $e['from'] ) ) . '</td>';
+			echo '<td>' . esc_html( $e['to'] ) . '</td>';
+			if ( $ok ) {
+				$label = __( 'Ready', 'w3pie-roster-check' );
+			} elseif ( 'done' === $r['status'] ) {
+				$label = __( 'Already done', 'w3pie-roster-check' );
+			} else {
+				/* translators: %s: reason */
+				$label = sprintf( __( 'Can\'t apply: %s', 'w3pie-roster-check' ), $r['reason'] );
+			}
+			echo '<td>' . esc_html( $label ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+		if ( $ready && $can ) {
+			echo '<p>';
+			submit_button( __( 'Apply ticked changes to the roster page', 'w3pie-roster-check' ), 'primary', 'submit', false );
+			echo '</p>';
+		}
+		echo '</form>';
+	}
+
+	/**
+	 * The settings form.
+	 *
+	 * @param \WP_Post|null $page Roster page.
+	 */
+	private static function render_settings( $page ) {
+		echo '<h2>' . esc_html__( 'Settings', 'w3pie-roster-check' ) . '</h2>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'w3pie_roster_check_settings' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_settings">';
+		echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="w3pie-roster-page">' . esc_html__( 'Roster page', 'w3pie-roster-check' ) . '</label></th><td>';
+		wp_dropdown_pages(
+			array(
+				'name'              => 'roster_page',
+				'id'                => 'w3pie-roster-page',
+				'selected'          => $page ? $page->ID : 0,
+				'show_option_none'  => __( '(the page at /membership-roster/)', 'w3pie-roster-check' ),
+				'option_none_value' => 0,
+				'post_status'       => array( 'publish', 'private' ),
+			)
+		);
+		echo '</td></tr><tr><th scope="row"><label for="w3pie-results-url">' . esc_html__( 'Results file', 'w3pie-roster-check' ) . '</label></th><td>';
+		echo '<input type="url" class="large-text code" id="w3pie-results-url" name="results_url" value="' . esc_attr( Results::url() ) . '">';
+		echo '<p class="description">' . esc_html__( 'Where the GitHub check publishes its results. Leave as it is unless the repository moves.', 'w3pie-roster-check' ) . '</p>';
+		echo '</td></tr></table>';
+		submit_button( __( 'Save settings', 'w3pie-roster-check' ) );
+		echo '</form>';
+	}
+}

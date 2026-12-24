@@ -34,6 +34,30 @@ email, which is why new items always come as a comment. Weeks with nothing new
 send nothing. Make sure **Email** is on under GitHub's Settings →
 Notifications → Watching.
 
+## The W3PIE Roster Check plugin (on w3pie.org)
+
+The FCC files are too big for shared hosting, so the weekly check stays on
+GitHub and saves its results in `data/findings.json`. The WordPress plugin in
+`wordpress/w3pie-roster-check/` fetches that file twice a day and:
+
+- keeps a **private page, "Roster Changes"**, that only signed-in editors and
+  administrators can see, listing the latest results with new items marked
+  **New**. The plugin makes the page itself and keeps it private.
+- adds **Tools → Roster Check**, which shows the same list, fetches new results
+  on demand, and lists the changes for the roster page (call sign, class, GMRS)
+  with a tick box each. **Apply ticked changes** edits just those cells of the
+  roster table. A cell is changed only while it still holds the value the check
+  saw, and the page keeps a revision so it can be undone. Nothing changes on
+  the roster page until someone presses the button.
+
+Install: download `w3pie-roster-check-<date>.zip` from this repository's
+Releases, then Plugins → Add New Plugin → Upload Plugin. Later versions show up
+on the Plugins screen as updates. After updating or applying, purge the
+LiteSpeed cache if the page doesn't look changed.
+
+Settings (Tools → Roster Check, administrators): the roster page (defaults to
+the page at `/membership-roster/`) and the results file address.
+
 ## Where the data comes from
 
 The FCC publishes the whole amateur license database every Sunday at
