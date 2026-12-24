@@ -171,7 +171,7 @@ final class Admin {
 			echo esc_html( sprintf( __( 'The check ran on %s.', 'w3pie-roster-check' ), substr( $results['generated'], 0, 10 ) ) ) . ' ';
 		}
 		if ( $report && get_post( $report ) ) {
-			echo '<a href="' . esc_url( get_permalink( $report ) ) . '">' . esc_html__( 'Open the private Roster Changes page', 'w3pie-roster-check' ) . '</a>';
+			echo '<a href="' . esc_url( get_permalink( $report ) ) . '">' . esc_html__( 'Open the private AA Roster Changes page', 'w3pie-roster-check' ) . '</a>';
 		}
 		echo '</p>';
 		if ( ! empty( $status['error'] ) ) {

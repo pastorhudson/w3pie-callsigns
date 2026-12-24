@@ -191,7 +191,7 @@ final class Results {
 		);
 		// Rewrite the report page only when the results changed, so each
 		// twice-daily fetch doesn't add a page revision.
-		if ( $changed || ! Report_Page::exists() ) {
+		if ( $changed || ! Report_Page::exists() || Report_Page::needs_rename() ) {
 			Report_Page::refresh( $results );
 		}
 		return true;
