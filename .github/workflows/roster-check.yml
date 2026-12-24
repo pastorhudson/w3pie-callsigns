@@ -60,6 +60,12 @@ jobs:
           fi
           python -m w3pie_callsigns --uls l_amat.zip $roster_args $state_args --out out
           cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          # Also show the report on the pull request's checks.
+          python - <<'EOF'
+          text = open("out/report.md", encoding="utf-8").read()
+          text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+          print(f"::notice title=Roster check::{text}")
+          EOF
 
       - name: Keep the updated roster
         uses: actions/upload-artifact@v4
