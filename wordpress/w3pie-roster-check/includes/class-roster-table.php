@@ -56,7 +56,7 @@ final class Roster_Table {
 		if ( ! preg_match_all( '#<tr\b[^>]*>(.*?)</tr\s*>#is', $table, $trs, PREG_OFFSET_CAPTURE ) ) {
 			return $rows;
 		}
-		foreach ( $trs[1] as $tr ) {
+		foreach ( $trs[1] as $k => $tr ) {
 			list( $inner, $offset ) = $tr;
 			$cells                  = array();
 			if ( preg_match_all( '#<(td|th)\b[^>]*>(.*?)</\1\s*>#is', $inner, $tds, PREG_OFFSET_CAPTURE ) ) {
@@ -71,24 +71,30 @@ final class Roster_Table {
 				}
 			}
 			$rows[] = $cells;
+			self::$spans[] = array( $start + $trs[0][ $k ][1], $start + $trs[0][ $k ][1] + strlen( $trs[0][ $k ][0] ) );
 		}
 		return $rows;
 	}
+
+	/** @var array <tr> spans of the rows from the last rows() call. */
+	private static $spans = array();
 
 	/**
 	 * The first table whose heading row has a Call column.
 	 *
 	 * @param string $content Page content.
-	 * @return array|null Keys start, end, rows, headings (lower-case heading => column index).
+	 * @return array|null Keys start, end, rows, spans (each row's <tr> offsets), headings (lower-case heading => column index).
 	 */
 	public static function find( $content ) {
 		if ( ! preg_match_all( '#<table\b.*?</table\s*>#is', (string) $content, $tables, PREG_OFFSET_CAPTURE ) ) {
 			return null;
 		}
 		foreach ( $tables[0] as $t ) {
-			$start = $t[1];
-			$end   = $start + strlen( $t[0] );
-			$rows  = self::rows( $content, $start, $end );
+			$start       = $t[1];
+			$end         = $start + strlen( $t[0] );
+			self::$spans = array();
+			$rows        = self::rows( $content, $start, $end );
+			$spans       = self::$spans;
 			if ( ! $rows ) {
 				continue;
 			}
@@ -105,6 +111,7 @@ final class Roster_Table {
 						'start'    => $start,
 						'end'      => $end,
 						'rows'     => $rows,
+						'spans'    => $spans,
 						'headings' => $headings,
 					);
 				}
@@ -216,6 +223,209 @@ final class Roster_Table {
 			'content' => $content,
 			'results' => $results,
 		);
+	}
+
+	/**
+	 * The column headings as written on the page, in order.
+	 *
+	 * @param array $table Result of find().
+	 * @return array
+	 */
+	public static function heading_names( $table ) {
+		$names = array();
+		foreach ( $table['rows'][0] as $cell ) {
+			$names[] = $cell['text'];
+		}
+		return $names;
+	}
+
+	/**
+	 * The heading of the class column (Category or Class), lower case, or ''.
+	 *
+	 * @param array $table Result of find().
+	 * @return string
+	 */
+	public static function class_heading( $table ) {
+		foreach ( array( 'category', 'class', 'license class', 'license' ) as $h ) {
+			if ( isset( $table['headings'][ $h ] ) ) {
+				return $h;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The members on the page: one entry per data row with its cells by
+	 * lower-case heading, plus last and first.
+	 *
+	 * @param string $content Page content.
+	 * @return array
+	 */
+	public static function members( $content ) {
+		$table = self::find( $content );
+		if ( null === $table ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $table['rows'] as $i => $cells ) {
+			if ( 0 === $i ) {
+				continue;
+			}
+			$row = array();
+			foreach ( $table['headings'] as $h => $col ) {
+				$row[ $h ] = isset( $cells[ $col ] ) ? $cells[ $col ]['text'] : '';
+			}
+			if ( isset( $row['last'] ) ) {
+				$row['_last']  = $row['last'];
+				$row['_first'] = isset( $row['first'] ) ? $row['first'] : '';
+			} else {
+				$parts         = preg_split( '/\s+/', isset( $row['name'] ) ? $row['name'] : '' );
+				$row['_last']  = (string) array_pop( $parts );
+				$row['_first'] = implode( ' ', $parts );
+			}
+			$out[] = $row;
+		}
+		return $out;
+	}
+
+	/**
+	 * Add a member's row, in alphabetical order by last then first name,
+	 * copying the markup of the rows around it. A "#" column that numbers
+	 * the rows 1, 2, 3... is renumbered.
+	 *
+	 * @param string $content Page content.
+	 * @param array  $values  Cell text by lower-case heading (last, first, call...).
+	 * @return array Keys content and error ('' when added).
+	 */
+	public static function add_row( $content, $values ) {
+		$fail  = static function ( $why ) use ( $content ) {
+			return array(
+				'content' => $content,
+				'error'   => $why,
+			);
+		};
+		$table = self::find( $content );
+		if ( null === $table ) {
+			return $fail( 'no roster table with a Call column on the page' );
+		}
+		$values = array_change_key_case( array_map( 'strval', $values ), CASE_LOWER );
+		$h      = $table['headings'];
+		$last   = isset( $values['last'] ) ? trim( $values['last'] ) : '';
+		$first  = isset( $values['first'] ) ? trim( $values['first'] ) : '';
+		if ( ! isset( $h['last'] ) && isset( $h['name'] ) ) {
+			$values['name'] = trim( $first . ' ' . $last );
+		}
+		if ( '' === $last ) {
+			return $fail( 'a last name is needed' );
+		}
+		if ( null !== self::row_for( $table, array( 'last' => $last, 'first' => $first ) ) || self::row_count( $table, $last, $first ) > 0 ) {
+			return $fail( $first . ' ' . $last . ' is already on the roster' );
+		}
+		$count = count( $table['rows'] ) - 1;
+		if ( $count < 1 ) {
+			return $fail( 'the roster table has no rows to copy' );
+		}
+		// Where it goes: before the first row that sorts after it.
+		$key = self::key( $last ) . '|' . self::key( $first );
+		$at  = $count + 1;
+		foreach ( self::members( $content ) as $n => $m ) {
+			if ( strcmp( self::key( $m['_last'] ) . '|' . self::key( $m['_first'] ), $key ) > 0 ) {
+				$at = $n + 1;
+				break;
+			}
+		}
+		$template = $at <= $count ? $at : $count;
+		list( $tr_start, $tr_end ) = $table['spans'][ $template ];
+		$row_html                  = substr( $content, $tr_start, $tr_end - $tr_start );
+		$cells                     = $table['rows'][ $template ];
+		$by_col                    = array_flip( $table['headings'] );
+		for ( $col = count( $cells ) - 1; $col >= 0; $col-- ) {
+			$heading  = isset( $by_col[ $col ] ) ? $by_col[ $col ] : '';
+			$text     = isset( $values[ $heading ] ) ? trim( $values[ $heading ] ) : '';
+			$cell     = $cells[ $col ];
+			$rel      = $cell['start'] - $tr_start;
+			$row_html = substr( $row_html, 0, $rel ) . htmlspecialchars( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) . substr( $row_html, $rel + ( $cell['end'] - $cell['start'] ) );
+		}
+		$insert_at = $at <= $count ? $table['spans'][ $at ][0] : $table['spans'][ $count ][1];
+		$content   = substr( $content, 0, $insert_at ) . $row_html . substr( $content, $insert_at );
+		return array(
+			'content' => self::renumber( $content ),
+			'error'   => '',
+		);
+	}
+
+	/**
+	 * How many rows have this last and first name.
+	 *
+	 * @param array  $table Result of find().
+	 * @param string $last  Last name.
+	 * @param string $first First name.
+	 * @return int
+	 */
+	private static function row_count( $table, $last, $first ) {
+		$n = 0;
+		foreach ( self::members_of( $table ) as $m ) {
+			$n += ( self::key( $m['_last'] ) === self::key( $last ) && self::key( $m['_first'] ) === self::key( $first ) ) ? 1 : 0;
+		}
+		return $n;
+	}
+
+	/**
+	 * members() for an already-found table.
+	 *
+	 * @param array $table Result of find().
+	 * @return array
+	 */
+	private static function members_of( $table ) {
+		$out = array();
+		$h   = $table['headings'];
+		foreach ( $table['rows'] as $i => $cells ) {
+			if ( 0 === $i ) {
+				continue;
+			}
+			if ( isset( $h['last'] ) ) {
+				$out[] = array(
+					'_last'  => isset( $cells[ $h['last'] ] ) ? $cells[ $h['last'] ]['text'] : '',
+					'_first' => isset( $h['first'], $cells[ $h['first'] ] ) ? $cells[ $h['first'] ]['text'] : '',
+				);
+			} else {
+				$parts = preg_split( '/\s+/', isset( $h['name'], $cells[ $h['name'] ] ) ? $cells[ $h['name'] ]['text'] : '' );
+				$out[] = array(
+					'_last'  => (string) array_pop( $parts ),
+					'_first' => implode( ' ', $parts ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Renumber a "#" column 1, 2, 3... when every row's # is a whole number.
+	 *
+	 * @param string $content Page content.
+	 * @return string
+	 */
+	public static function renumber( $content ) {
+		$table = self::find( $content );
+		if ( null === $table || ! isset( $table['headings']['#'] ) ) {
+			return $content;
+		}
+		$col   = $table['headings']['#'];
+		$cells = array();
+		foreach ( $table['rows'] as $i => $row ) {
+			if ( 0 === $i ) {
+				continue;
+			}
+			if ( ! isset( $row[ $col ] ) || ( '' !== $row[ $col ]['text'] && ! ctype_digit( $row[ $col ]['text'] ) ) ) {
+				return $content;
+			}
+			$cells[ $i ] = $row[ $col ];
+		}
+		krsort( $cells );
+		foreach ( $cells as $i => $cell ) {
+			$content = substr( $content, 0, $cell['start'] ) . self::cell_html( $cell['html'], $cell['text'], (string) $i ) . substr( $content, $cell['end'] );
+		}
+		return $content;
 	}
 
 	/**

@@ -8,6 +8,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 
 require __DIR__ . '/wp-stubs.php';
+require __DIR__ . '/fixtures.php';
 $dir = dirname( __DIR__ );
 require $dir . '/includes/class-roster-table.php';
 require $dir . '/includes/class-results.php';

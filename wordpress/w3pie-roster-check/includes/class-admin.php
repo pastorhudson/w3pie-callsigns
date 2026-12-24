@@ -17,6 +17,9 @@ final class Admin {
 
 	const SLUG = 'w3pie-roster-check';
 
+	/** What a silent key's Category says. */
+	const SILENT_KEY = 'Silent Key';
+
 	/**
 	 * Register hooks.
 	 */
@@ -25,6 +28,8 @@ final class Admin {
 		add_action( 'admin_post_w3pie_roster_check_fetch', array( __CLASS__, 'handle_fetch' ) );
 		add_action( 'admin_post_w3pie_roster_check_apply', array( __CLASS__, 'handle_apply' ) );
 		add_action( 'admin_post_w3pie_roster_check_settings', array( __CLASS__, 'handle_settings' ) );
+		add_action( 'admin_post_w3pie_roster_check_add', array( __CLASS__, 'handle_add' ) );
+		add_action( 'admin_post_w3pie_roster_check_silent_key', array( __CLASS__, 'handle_silent_key' ) );
 	}
 
 	/**
@@ -144,6 +149,133 @@ final class Admin {
 	}
 
 	/**
+	 * Save new roster page content as a normal edit (the page keeps a
+	 * revision) and clear the page from LiteSpeed's cache.
+	 *
+	 * @param \WP_Post $page    Roster page.
+	 * @param string   $content New content.
+	 */
+	private static function save_roster( $page, $content ) {
+		wp_update_post(
+			array(
+				'ID'           => $page->ID,
+				'post_content' => wp_slash( $content ),
+			)
+		);
+		do_action( 'litespeed_purge_post', $page->ID );
+	}
+
+	/**
+	 * The roster page, after checking the nonce and that the user may edit it.
+	 *
+	 * @param string $nonce Nonce action.
+	 * @return \WP_Post
+	 */
+	private static function editable_roster( $nonce ) {
+		check_admin_referer( $nonce );
+		$page = self::roster_page();
+		if ( ! $page || ! current_user_can( 'edit_post', $page->ID ) ) {
+			wp_die( esc_html__( 'You can\'t edit the roster page.', 'w3pie-roster-check' ), 403 );
+		}
+		return $page;
+	}
+
+	/**
+	 * Remember a message for the next screen.
+	 *
+	 * @param string $type    success, warning or error.
+	 * @param string $message Text.
+	 */
+	private static function flash( $type, $message ) {
+		set_transient(
+			'w3pie_roster_check_flash_' . get_current_user_id(),
+			array(
+				'type'    => $type,
+				'message' => $message,
+			),
+			300
+		);
+	}
+
+	/**
+	 * Add a member to the roster page.
+	 */
+	public static function handle_add() {
+		$page   = self::editable_roster( 'w3pie_roster_check_add' );
+		$fields = isset( $_POST['member'] ) && is_array( $_POST['member'] ) ? wp_unslash( $_POST['member'] ) : array();
+		$values = array();
+		foreach ( $fields as $heading => $value ) {
+			if ( is_string( $heading ) && is_scalar( $value ) ) {
+				$values[ strtolower( sanitize_text_field( $heading ) ) ] = sanitize_text_field( (string) $value );
+			}
+		}
+		foreach ( array( 'call', 'call sign', 'callsign', 'gmrs' ) as $h ) {
+			if ( isset( $values[ $h ] ) ) {
+				$values[ $h ] = strtoupper( preg_replace( '/\s+/', '', $values[ $h ] ) );
+			}
+		}
+		$out = Roster_Table::add_row( $page->post_content, $values );
+		if ( '' !== $out['error'] ) {
+			/* translators: %s: reason */
+			self::flash( 'error', sprintf( __( 'The member wasn\'t added: %s.', 'w3pie-roster-check' ), $out['error'] ) );
+		} else {
+			self::save_roster( $page, $out['content'] );
+			$name = trim( ( isset( $values['first'] ) ? $values['first'] : '' ) . ' ' . ( isset( $values['last'] ) ? $values['last'] : '' ) );
+			/* translators: %s: member name */
+			self::flash( 'success', sprintf( __( 'Added %s to the roster page. The next weekly check will verify their call sign and class with the FCC.', 'w3pie-roster-check' ), $name ) );
+		}
+		wp_safe_redirect( self::url( 'flash' ) );
+		exit;
+	}
+
+	/**
+	 * Mark a member as a silent key: their Category becomes "Silent Key".
+	 */
+	public static function handle_silent_key() {
+		$page  = self::editable_roster( 'w3pie_roster_check_silent_key' );
+		$pick  = isset( $_POST['member'] ) ? sanitize_text_field( wp_unslash( $_POST['member'] ) ) : '';
+		$table = Roster_Table::find( $page->post_content );
+		$heads = $table ? Roster_Table::class_heading( $table ) : '';
+		$m     = null;
+		// The member is named by last|first, so a page edited meanwhile can't
+		// shift the choice onto someone else.
+		foreach ( Roster_Table::members( $page->post_content ) as $row ) {
+			if ( Roster_Table::key( $row['_last'] ) . '|' . Roster_Table::key( $row['_first'] ) === $pick ) {
+				$m = $row;
+				break;
+			}
+		}
+		if ( null === $m || '' === $heads ) {
+			self::flash( 'error', __( 'No member was chosen, or the roster has no Category column, so nothing changed.', 'w3pie-roster-check' ) );
+			wp_safe_redirect( self::url( 'flash' ) );
+			exit;
+		}
+		$out = Roster_Table::apply(
+			$page->post_content,
+			array(
+				array(
+					'last'   => $m['_last'],
+					'first'  => $m['_first'],
+					'column' => $heads,
+					'from'   => $m[ $heads ],
+					'to'     => self::SILENT_KEY,
+				),
+			)
+		);
+		$name = trim( $m['_first'] . ' ' . $m['_last'] );
+		if ( 'applied' === $out['results'][0]['status'] ) {
+			self::save_roster( $page, $out['content'] );
+			/* translators: %s: member name */
+			self::flash( 'success', sprintf( __( 'Marked %s as a Silent Key. The weekly check no longer checks their license.', 'w3pie-roster-check' ), $name ) );
+		} else {
+			/* translators: 1: member name, 2: reason */
+			self::flash( 'error', sprintf( __( '%1$s wasn\'t changed: %2$s.', 'w3pie-roster-check' ), $name, $out['results'][0]['reason'] ) );
+		}
+		wp_safe_redirect( self::url( 'flash' ) );
+		exit;
+	}
+
+	/**
 	 * Draw the screen.
 	 */
 	public static function render() {
@@ -188,6 +320,10 @@ final class Admin {
 		echo '</form>';
 
 		self::render_apply( $results, $page );
+		if ( $page && current_user_can( 'edit_post', $page->ID ) ) {
+			self::render_add( $page );
+			self::render_silent_key( $page );
+		}
 
 		echo '<h2>' . esc_html__( 'Latest results', 'w3pie-roster-check' ) . '</h2>';
 		$html = Report_Page::render( $results, '', Results::roster_csv_links() );
@@ -213,6 +349,13 @@ final class Admin {
 		);
 		if ( isset( $messages[ $key ] ) ) {
 			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $messages[ $key ][0] ), esc_html( $messages[ $key ][1] ) );
+		}
+		if ( 'flash' === $key ) {
+			$flash = get_transient( 'w3pie_roster_check_flash_' . get_current_user_id() );
+			if ( is_array( $flash ) ) {
+				delete_transient( 'w3pie_roster_check_flash_' . get_current_user_id() );
+				printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $flash['type'] ), esc_html( $flash['message'] ) );
+			}
 		}
 		if ( 'applied' === $key ) {
 			$done = get_transient( 'w3pie_roster_check_applied_' . get_current_user_id() );
@@ -258,7 +401,7 @@ final class Admin {
 		echo '<p>';
 		/* translators: %s: page title */
 		echo esc_html( sprintf( __( 'Roster page: %s.', 'w3pie-roster-check' ), get_the_title( $page ) ) ) . ' ';
-		echo esc_html__( 'Only the ticked cells change, and only while they still hold the value the check saw.', 'w3pie-roster-check' );
+		echo esc_html__( 'Nothing is ticked to start with. Only the ticked cells change, and only while they still hold the value the check saw.', 'w3pie-roster-check' );
 		echo '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'w3pie_roster_check_apply' );
@@ -273,7 +416,7 @@ final class Admin {
 			$ready += $ok ? 1 : 0;
 			echo '<tr><td>';
 			if ( $ok && $can ) {
-				echo '<input type="checkbox" name="edits[]" value="' . esc_attr( $n ) . '" data-group="' . esc_attr( $e['group'] ) . '" checked aria-label="' . esc_attr( trim( $e['first'] . ' ' . $e['last'] ) . ' ' . $e['column'] ) . '">';
+				echo '<input type="checkbox" name="edits[]" value="' . esc_attr( $n ) . '" data-group="' . esc_attr( $e['group'] ) . '" aria-label="' . esc_attr( trim( $e['first'] . ' ' . $e['last'] ) . ' ' . $e['column'] ) . '">';
 			}
 			echo '</td><td>' . esc_html( isset( Results::GROUPS[ $e['group'] ] ) ? Results::GROUPS[ $e['group'] ] : '' ) . '</td>';
 			echo '<td>' . esc_html( trim( $e['first'] . ' ' . $e['last'] ) ) . '</td>';
@@ -324,7 +467,7 @@ final class Admin {
 		echo '<span class="w3pie-tick-count" aria-live="polite" style="margin-left:1em"></span><br>';
 		foreach ( Results::GROUPS as $group => $label ) {
 			if ( isset( $counts[ $group ] ) ) {
-				echo '<label style="margin-right:1.5em;display:inline-block;margin-top:.5em"><input type="checkbox" data-tick-group="' . esc_attr( $group ) . '" checked> ' . esc_html( $label . ' (' . $counts[ $group ] . ')' ) . '</label>';
+				echo '<label style="margin-right:1.5em;display:inline-block;margin-top:.5em"><input type="checkbox" data-tick-group="' . esc_attr( $group ) . '"> ' . esc_html( $label . ' (' . $counts[ $group ] . ')' ) . '</label>';
 			}
 		}
 		echo '</p>';
@@ -367,6 +510,75 @@ document.addEventListener( 'DOMContentLoaded', function () {
 } );
 </script>
 		<?php
+	}
+
+	/**
+	 * The "Add a member" form, with a field for each column of the roster.
+	 *
+	 * @param \WP_Post $page Roster page.
+	 */
+	private static function render_add( $page ) {
+		$table = Roster_Table::find( $page->post_content );
+		if ( null === $table ) {
+			return;
+		}
+		echo '<h2>' . esc_html__( 'Add a member', 'w3pie-roster-check' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Adds a row to the roster table in alphabetical order. The next weekly check verifies the call sign and class with the FCC.', 'w3pie-roster-check' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'w3pie_roster_check_add' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_add">';
+		echo '<table class="form-table" role="presentation">';
+		$class = Roster_Table::class_heading( $table );
+		foreach ( Roster_Table::heading_names( $table ) as $i => $label ) {
+			$key = strtolower( $label );
+			if ( '#' === $key || '' === $key ) {
+				continue;
+			}
+			$id    = 'w3pie-add-' . $i;
+			$extra = in_array( $key, array( 'last', 'name' ), true ) ? ' required' : '';
+			$extra .= $key === $class ? ' list="w3pie-classes"' : '';
+			echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td>';
+			echo '<input type="text" class="regular-text" id="' . esc_attr( $id ) . '" name="member[' . esc_attr( $key ) . ']"' . $extra . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- fixed attributes.
+			echo '</td></tr>';
+		}
+		echo '</table>';
+		echo '<datalist id="w3pie-classes">';
+		foreach ( array( 'Technician', 'General', 'Extra', 'Advanced', 'Novice', 'Family member' ) as $option ) {
+			echo '<option value="' . esc_attr( $option ) . '">';
+		}
+		echo '</datalist>';
+		submit_button( __( 'Add to the roster page', 'w3pie-roster-check' ), 'secondary' );
+		echo '</form>';
+	}
+
+	/**
+	 * The "Mark a silent key" form.
+	 *
+	 * @param \WP_Post $page Roster page.
+	 */
+	private static function render_silent_key( $page ) {
+		$table = Roster_Table::find( $page->post_content );
+		$class = $table ? Roster_Table::class_heading( $table ) : '';
+		if ( '' === $class ) {
+			return;
+		}
+		echo '<h2>' . esc_html__( 'Mark a silent key', 'w3pie-roster-check' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Sets the member\'s Category to "Silent Key". They stay on the roster, and the weekly check stops checking their license.', 'w3pie-roster-check' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'w3pie_roster_check_silent_key' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_silent_key">';
+		echo '<select name="member" id="w3pie-sk-member" required><option value="">' . esc_html__( 'Choose a member', 'w3pie-roster-check' ) . '</option>';
+		foreach ( Roster_Table::members( $page->post_content ) as $n => $m ) {
+			if ( 0 === strcasecmp( $m[ $class ], self::SILENT_KEY ) ) {
+				continue;
+			}
+			$call  = isset( $m['call'] ) ? $m['call'] : ( isset( $m['call sign'] ) ? $m['call sign'] : '' );
+			$label = $m['_last'] . ', ' . $m['_first'] . ( '' !== $call ? ' (' . $call . ')' : '' );
+			echo '<option value="' . esc_attr( Roster_Table::key( $m['_last'] ) . '|' . Roster_Table::key( $m['_first'] ) ) . '">' . esc_html( $label ) . '</option>';
+		}
+		echo '</select> ';
+		submit_button( __( 'Mark as Silent Key', 'w3pie-roster-check' ), 'secondary', 'submit', false, array( 'onclick' => "return confirm('" . esc_js( __( 'Mark this member as a Silent Key on the roster page?', 'w3pie-roster-check' ) ) . "');" ) );
+		echo '</form>';
 	}
 
 	/**

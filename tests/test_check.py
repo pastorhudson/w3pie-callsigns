@@ -127,6 +127,31 @@ class ClassNameTest(unittest.TestCase):
             self.assertEqual(compare.roster_class(text), want, text)
 
 
+class SilentKeyTest(unittest.TestCase):
+    def test_not_checked(self):
+        html = ROSTER_HTML.replace("<td>N3EXP</td><td>WREE555</td><td>General</td>", "<td>N3EXP</td><td>WREE555</td><td>Silent Key</td>")
+        members, headings = roster.from_html(html)
+        index = uls.load(make_zip(LICENSES), [m.call for m in members])
+        results = compare.check(members, index, {}, today=TODAY)
+        gindex = uls.load(make_zip(GMRS, gmrs=True), [m.gmrs for m in members if m.gmrs])
+        compare.check_gmrs(results, gindex, today=TODAY)
+        found, r = kinds(results, "Evans")
+        self.assertEqual(set(found), {"silent_key"})
+        self.assertEqual((r.call, r.category, r.gmrs), ("N3EXP", "Silent Key", "WREE555"))
+        md = report.markdown(results)
+        self.assertIn("Silent keys (not checked): Bob Evans.", md)
+        self.assertNotIn("Bob Evans**: N3EXP is Expired", md)
+        doc = json.loads(report.findings_json(results, headings))
+        self.assertEqual(doc["silent_keys"], ["Bob Evans"])
+        self.assertNotIn("Evans", [e["last"] for e in doc["edits"]])
+        self.assertNotIn("evans|bob", compare.new_state(results, today=TODAY))
+
+    def test_spellings(self):
+        for text in ("Silent Key", "silent key", "SK", "S.K."):
+            self.assertTrue(compare.is_silent_key(text), text)
+        self.assertFalse(compare.is_silent_key("Extra"))
+
+
 class NameTest(unittest.TestCase):
     def test_last_names(self):
         def m(last):

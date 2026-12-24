@@ -133,6 +133,13 @@ return array(
 		T::ok( is_wp_error( Results::fetch() ), 'not a results file' );
 		T::same( array(), Results::stored(), 'nothing stored' );
 	},
+	'silent keys on the report page' => function () {
+		$doc                = w3pie_test_doc();
+		$doc['silent_keys'] = array( 'Bob Evans', array( 'bad' ) );
+		$r                  = Results::parse( $doc );
+		T::same( array( 'Bob Evans' ), $r['silent_keys'], 'parsed' );
+		T::ok( false !== strpos( Report_Page::render( $r ), '<p>Silent keys (not checked): Bob Evans.</p>' ), 'shown' );
+	},
 	'roster csv links' => function () {
 		T::same(
 			array(
