@@ -98,15 +98,17 @@ jobs:
           name: roster-check
           path: out/
 
-      - name: Save member FRNs and the results for the website
+      - name: Save member FRNs, the results and the updated roster
         if: github.event_name != 'pull_request'
         run: |
           # data/findings.json is what the W3PIE Roster Check plugin reads.
           cp out/findings.json data/findings.json
-          if git status --porcelain data/members.json data/findings.json | grep -q .; then
+          # data/roster.csv is the roster with this run's changes applied.
+          cp out/roster.csv data/roster.csv
+          if git status --porcelain data/members.json data/findings.json data/roster.csv | grep -q .; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/members.json data/findings.json
+            git add data/members.json data/findings.json data/roster.csv
             git commit -m "Update member list from FCC data"
             git push
           fi
@@ -123,7 +125,7 @@ jobs:
           fingerprint=$(grep -E '^- ' out/report.md | sha256sum | cut -c1-16)
           body="$(cat out/report.md)
 
-          [Download the updated roster](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) (roster-check artifact).
+          [The updated roster (roster.csv)](${{ github.server_url }}/${{ github.repository }}/blob/main/data/roster.csv), with the changes above applied.
 
           <!-- fingerprint: $fingerprint -->"
           if [ "$FINDINGS" -gt 0 ]; then

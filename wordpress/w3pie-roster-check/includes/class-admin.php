@@ -173,6 +173,10 @@ final class Admin {
 		if ( $report && get_post( $report ) ) {
 			echo '<a href="' . esc_url( get_permalink( $report ) ) . '">' . esc_html__( 'Open the private AA Roster Changes page', 'w3pie-roster-check' ) . '</a>';
 		}
+		$csv = Results::roster_csv_links();
+		if ( $csv && ! empty( $results['generated'] ) ) {
+			echo ' &middot; ' . esc_html__( 'Updated roster:', 'w3pie-roster-check' ) . ' <a href="' . esc_url( $csv['view'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'view roster.csv on GitHub', 'w3pie-roster-check' ) . '</a> ' . esc_html__( 'or', 'w3pie-roster-check' ) . ' <a href="' . esc_url( $csv['download'] ) . '">' . esc_html__( 'download it', 'w3pie-roster-check' ) . '</a>';
+		}
 		echo '</p>';
 		if ( ! empty( $status['error'] ) ) {
 			echo '<div class="notice notice-warning inline"><p>' . esc_html( $status['error'] ) . '</p></div>';
@@ -186,7 +190,7 @@ final class Admin {
 		self::render_apply( $results, $page );
 
 		echo '<h2>' . esc_html__( 'Latest results', 'w3pie-roster-check' ) . '</h2>';
-		$html = Report_Page::render( $results );
+		$html = Report_Page::render( $results, '', Results::roster_csv_links() );
 		echo wp_kses_post( preg_replace( '#<!-- /?wp:html -->#', '', $html ) );
 
 		if ( current_user_can( 'manage_options' ) ) {

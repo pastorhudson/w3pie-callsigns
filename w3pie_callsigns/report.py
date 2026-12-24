@@ -103,8 +103,9 @@ def markdown(results, data_date="", roster_source="", gmrs_note=""):
     if no_call:
         out += [f"Not checked (no call sign on the roster): {', '.join(no_call)}.", ""]
     out += [
-        "The updated roster (roster.csv and roster.html) has the changes above",
-        "applied. Nothing on w3pie.org is changed by this check.",
+        "The updated roster (data/roster.csv in the repository, and roster.html in",
+        "the run's download) has the changes above applied. Nothing on w3pie.org is",
+        "changed by this check.",
         "",
     ]
     return "\n".join(out)

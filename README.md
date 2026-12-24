@@ -21,8 +21,10 @@ Nothing on w3pie.org is changed. The results come back two ways:
    with a link to the FCC license page. When a later week finds something new,
    the issue is updated and gets a comment listing just the new items. When a
    week finds nothing to change, the issue is closed.
-2. **The updated roster** as `roster.csv` and `roster.html` (a table to paste
-   into the roster page) in the run's `roster-check` download on the Actions tab.
+2. **The updated roster** as [`data/roster.csv`](data/roster.csv) in this
+   repository, refreshed by every scheduled or manual run, with the changes
+   above applied. `roster.html` (a table to paste into the roster page) is in
+   the run's `roster-check` download on the Actions tab.
 
 ## Getting an email when something new turns up
 
@@ -45,6 +47,8 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
   administrators can see, listing the latest results with new items marked
   **New**. The plugin makes the page itself and keeps it private. You can
   rename it; the plugin only renames a page still called "Roster Changes".
+- links the updated `data/roster.csv` (view on GitHub or download) on that
+  page and on Tools → Roster Check.
 - adds **Tools → Roster Check**, which shows the same list, fetches new results
   on demand, and lists the changes for the roster page (call sign, class, GMRS)
   with a tick box each. **Tick all** and **Untick all** set every box, and a
