@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-24T15:37:02Z",
+  "generated": "2026-12-24T16:01:26Z",
   "fcc_data_date": "2026-12-20",
   "gmrs_data_date": "2026-12-20",
   "roster_source": "https://w3pie.org/index.php/membership-roster/",
@@ -329,6 +329,7 @@
   ],
   "edits": [
     {
+      "group": "gmrs",
       "row": 3,
       "last": "Bachinski",
       "first": "Eric",
@@ -337,6 +338,7 @@
       "to": "WREZ995"
     },
     {
+      "group": "class",
       "row": 3,
       "last": "Bachinski",
       "first": "Eric",
@@ -345,6 +347,7 @@
       "to": "General"
     },
     {
+      "group": "class",
       "row": 22,
       "last": "Edmond",
       "first": "Ed",
@@ -353,6 +356,7 @@
       "to": "Extra"
     },
     {
+      "group": "gmrs",
       "row": 25,
       "last": "Frum",
       "first": "Christopher",
@@ -361,6 +365,7 @@
       "to": "WSGP653"
     },
     {
+      "group": "gmrs",
       "row": 33,
       "last": "Green",
       "first": "James",
@@ -369,6 +374,7 @@
       "to": "WRKS472"
     },
     {
+      "group": "class",
       "row": 34,
       "last": "Guesman",
       "first": "Larry",
@@ -377,6 +383,7 @@
       "to": "Extra"
     },
     {
+      "group": "class",
       "row": 37,
       "last": "Hawks",
       "first": "Robert",
@@ -385,6 +392,7 @@
       "to": "Extra"
     },
     {
+      "group": "gmrs",
       "row": 40,
       "last": "Hudson",
       "first": "Ron",
@@ -393,6 +401,7 @@
       "to": "WSBP712"
     },
     {
+      "group": "gmrs",
       "row": 42,
       "last": "Jones",
       "first": "Keith",
@@ -401,6 +410,7 @@
       "to": "WSMV477"
     },
     {
+      "group": "gmrs",
       "row": 44,
       "last": "Kernohan",
       "first": "Adam",
@@ -409,6 +419,7 @@
       "to": "WSLD683"
     },
     {
+      "group": "spelling",
       "row": 48,
       "last": "Lawing",
       "first": "Larry",
@@ -417,6 +428,7 @@
       "to": "General"
     },
     {
+      "group": "gmrs",
       "row": 50,
       "last": "Markinack",
       "first": "John",
@@ -425,6 +437,7 @@
       "to": "WSLM857"
     },
     {
+      "group": "gmrs",
       "row": 56,
       "last": "Mathews",
       "first": "Bill",
@@ -433,6 +446,7 @@
       "to": "WSMN276"
     },
     {
+      "group": "spelling",
       "row": 56,
       "last": "Mathews",
       "first": "Bill",
@@ -441,6 +455,7 @@
       "to": "Technician"
     },
     {
+      "group": "call",
       "row": 59,
       "last": "McKinney",
       "first": "Richard",
@@ -449,6 +464,7 @@
       "to": "NI3N"
     },
     {
+      "group": "gmrs",
       "row": 66,
       "last": "Pavelchik",
       "first": "Joe",
@@ -457,6 +473,7 @@
       "to": "WSAC379"
     },
     {
+      "group": "class",
       "row": 66,
       "last": "Pavelchik",
       "first": "Joe",
@@ -465,6 +482,7 @@
       "to": "Extra"
     },
     {
+      "group": "gmrs",
       "row": 70,
       "last": "Pierson",
       "first": "Mark",
@@ -473,6 +491,7 @@
       "to": "WROB835"
     },
     {
+      "group": "gmrs",
       "row": 72,
       "last": "Poland",
       "first": "Harold",
@@ -481,6 +500,7 @@
       "to": "WSKQ941"
     },
     {
+      "group": "gmrs",
       "row": 74,
       "last": "Pouliot",
       "first": "Roland",
@@ -489,6 +509,7 @@
       "to": "WSAE291"
     },
     {
+      "group": "gmrs",
       "row": 80,
       "last": "Ritenour",
       "first": "Dan",
@@ -497,6 +518,7 @@
       "to": "WSAK354"
     },
     {
+      "group": "gmrs",
       "row": 81,
       "last": "Roscoe",
       "first": "John",
@@ -505,6 +527,7 @@
       "to": "WSLF693"
     },
     {
+      "group": "gmrs",
       "row": 94,
       "last": "Smith",
       "first": "Glenn",
@@ -513,6 +536,7 @@
       "to": "WRTH298"
     },
     {
+      "group": "class",
       "row": 98,
       "last": "Suchevits",
       "first": "Mary",
@@ -521,6 +545,7 @@
       "to": "General"
     },
     {
+      "group": "class",
       "row": 100,
       "last": "Syner",
       "first": "John",
@@ -529,6 +554,7 @@
       "to": "General"
     },
     {
+      "group": "class",
       "row": 110,
       "last": "Urban",
       "first": "Brandon",
@@ -537,6 +563,7 @@
       "to": "Extra"
     },
     {
+      "group": "gmrs",
       "row": 115,
       "last": "Wilt",
       "first": "David",
