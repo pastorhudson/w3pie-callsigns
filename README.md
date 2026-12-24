@@ -40,9 +40,11 @@ The FCC files are too big for shared hosting, so the weekly check stays on
 GitHub and saves its results in `data/findings.json`. The WordPress plugin in
 `wordpress/w3pie-roster-check/` fetches that file twice a day and:
 
-- keeps a **private page, "Roster Changes"**, that only signed-in editors and
+- keeps a **private page, "AA Roster Changes"** (the AA sorts it first in the
+  Pages list), that only signed-in editors and
   administrators can see, listing the latest results with new items marked
-  **New**. The plugin makes the page itself and keeps it private.
+  **New**. The plugin makes the page itself and keeps it private. You can
+  rename it; the plugin only renames a page still called "Roster Changes".
 - adds **Tools → Roster Check**, which shows the same list, fetches new results
   on demand, and lists the changes for the roster page (call sign, class, GMRS)
   with a tick box each. **Apply ticked changes** edits just those cells of the

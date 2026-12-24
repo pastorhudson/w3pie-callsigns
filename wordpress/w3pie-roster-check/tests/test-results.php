@@ -66,7 +66,7 @@ return array(
 		$id   = get_option( Report_Page::OPTION );
 		$page = get_post( $id );
 		T::same( 'private', $page->post_status, 'private page' );
-		T::same( 'Roster Changes', $page->post_title, 'title' );
+		T::same( 'AA Roster Changes', $page->post_title, 'title' );
 		T::ok( false !== strpos( $page->post_content, 'W5RTM → NI3N' ), 'content written' );
 		$writes = count( $GLOBALS['wp_test']['actions'] );
 		// Someone publishes it by mistake; the same results come again: no rewrite.
@@ -79,6 +79,24 @@ return array(
 		Results::fetch();
 		T::same( 'private', get_post( $id )->post_status, 'made private again' );
 		T::ok( in_array( array( 'litespeed_purge_post', $id ), $GLOBALS['wp_test']['actions'], true ), 'cache purged' );
+	},
+	'renames the old title, keeps a chosen one' => function () {
+		wp_test_reset();
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'private', 'post_title' => 'Roster Changes', 'post_content' => '' ) );
+		update_option( Report_Page::OPTION, $id );
+		$GLOBALS['wp_test']['response'] = array( 'code' => 200, 'body' => json_encode( w3pie_test_doc() ), 'headers' => array() );
+		Results::fetch();
+		T::same( 'AA Roster Changes', get_post( $id )->post_title, 'old title renamed' );
+		// The same results again still renames a page someone set back.
+		get_post( $id )->post_title = 'Roster Changes';
+		Results::fetch();
+		T::same( 'AA Roster Changes', get_post( $id )->post_title, 'renamed on a refetch too' );
+		get_post( $id )->post_title = 'Club roster report';
+		$doc              = w3pie_test_doc();
+		$doc['generated'] = '2027-01-04T14:10:00Z';
+		$GLOBALS['wp_test']['response']['body'] = json_encode( $doc );
+		Results::fetch();
+		T::same( 'Club roster report', get_post( $id )->post_title, 'chosen title kept' );
 	},
 	'fetch failures are remembered' => function () {
 		wp_test_reset();

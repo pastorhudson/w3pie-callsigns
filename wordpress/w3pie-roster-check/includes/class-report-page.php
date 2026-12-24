@@ -1,6 +1,6 @@
 <?php
 /**
- * The private "Roster Changes" page: only logged-in editors and
+ * The private "AA Roster Changes" page: only logged-in editors and
  * administrators can see it.
  *
  * @package W3PIE_Roster_Check
@@ -16,6 +16,12 @@ defined( 'ABSPATH' ) || exit;
 final class Report_Page {
 
 	const OPTION = 'w3pie_roster_check_page';
+
+	/** "AA" sorts the page first in the Pages list. */
+	const TITLE = 'AA Roster Changes';
+
+	/** The title used before; a page still called this is renamed. */
+	const OLD_TITLE = 'Roster Changes';
 
 	const TITLES = array(
 		'update' => 'Update the roster',
@@ -98,6 +104,16 @@ final class Report_Page {
 	}
 
 	/**
+	 * Does the page still have the old title?
+	 *
+	 * @return bool
+	 */
+	public static function needs_rename() {
+		$post = self::exists() ? get_post( (int) get_option( self::OPTION, 0 ) ) : null;
+		return $post && self::OLD_TITLE === $post->post_title;
+	}
+
+	/**
 	 * The report page's ID, making the page (private) if it's missing.
 	 *
 	 * @return int 0 when it couldn't be made.
@@ -110,7 +126,7 @@ final class Report_Page {
 			array(
 				'post_type'    => 'page',
 				'post_status'  => 'private',
-				'post_title'   => 'Roster Changes',
+				'post_title'   => self::TITLE,
 				'post_name'    => 'roster-changes',
 				'post_content' => self::render( array() ),
 			),
@@ -134,13 +150,18 @@ final class Report_Page {
 		if ( ! $id ) {
 			return;
 		}
-		wp_update_post(
-			array(
-				'ID'           => $id,
-				'post_status'  => 'private',
-				'post_content' => self::render( $results, admin_url( 'tools.php?page=w3pie-roster-check' ) ),
-			)
+		$update = array(
+			'ID'           => $id,
+			'post_status'  => 'private',
+			'post_content' => self::render( $results, admin_url( 'tools.php?page=w3pie-roster-check' ) ),
 		);
+		// Rename a page that still has the old title. A title someone chose
+		// themselves is left alone.
+		$post = get_post( $id );
+		if ( $post && self::OLD_TITLE === $post->post_title ) {
+			$update['post_title'] = self::TITLE;
+		}
+		wp_update_post( $update );
 		do_action( 'litespeed_purge_post', $id );
 	}
 }
