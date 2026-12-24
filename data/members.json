@@ -64,6 +64,15 @@
       "expires": "2035-05-08",
       "checked": "2026-12-24"
     },
+    "breckinridge|elizabeth": {
+      "name": "Elizabeth Breckinridge",
+      "frn": "0032303174",
+      "call": "KE8VEQ",
+      "class": "General",
+      "status": "Active",
+      "expires": "2032-06-22",
+      "checked": "2026-12-24"
+    },
     "burkholder|stephen": {
       "name": "Stephen Burkholder",
       "frn": "0024465494",
@@ -98,6 +107,33 @@
       "class": "General",
       "status": "Active",
       "expires": "2026-11-14",
+      "checked": "2026-12-24"
+    },
+    "connor|reid": {
+      "name": "Reid Connor",
+      "frn": "0018741827",
+      "call": "KB3SVS",
+      "class": "General",
+      "status": "Active",
+      "expires": "2029-05-22",
+      "checked": "2026-12-24"
+    },
+    "degusipe|ronald": {
+      "name": "Ronald DeGusipe",
+      "frn": "0003354396",
+      "call": "KE3OH",
+      "class": "Advanced",
+      "status": "Active",
+      "expires": "2034-05-31",
+      "checked": "2026-12-24"
+    },
+    "depasquale|severino": {
+      "name": "Severino DePasquale",
+      "frn": "0017557992",
+      "call": "KA3EKO",
+      "class": "General",
+      "status": "Active",
+      "expires": "2028-03-19",
       "checked": "2026-12-24"
     },
     "derryberry|donald": {
@@ -379,6 +415,15 @@
       "expires": "2034-07-20",
       "checked": "2026-12-24"
     },
+    "linder|wes": {
+      "name": "Wes Linder",
+      "frn": "0030524318",
+      "call": "KC3RFO",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2031-02-16",
+      "checked": "2026-12-24"
+    },
     "markinack|john": {
       "name": "John Markinack",
       "frn": "0008204703",
@@ -431,6 +476,33 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2032-12-08",
+      "checked": "2026-12-24"
+    },
+    "mathews|bill": {
+      "name": "Bill Mathews",
+      "frn": "0038314589",
+      "call": "KD3DBL",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2036-04-22",
+      "checked": "2026-12-24"
+    },
+    "mcdermott|charmaine": {
+      "name": "Charmaine McDermott",
+      "frn": "0010995249",
+      "call": "WB3BWA",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-08-19",
+      "checked": "2026-12-24"
+    },
+    "mcdermott|thomas": {
+      "name": "Thomas McDermott",
+      "frn": "0016086639",
+      "call": "WB3BVZ",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2027-03-24",
       "checked": "2026-12-24"
     },
     "mckinney|richard": {
@@ -496,6 +568,15 @@
       "expires": "2030-03-17",
       "checked": "2026-12-24"
     },
+    "pavelchik|joe": {
+      "name": "Joe Pavelchik",
+      "frn": "0034692251",
+      "call": "KC3ZEY",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2034-05-31",
+      "checked": "2026-12-24"
+    },
     "perry|spencer": {
       "name": "Spencer Perry",
       "frn": "0016942468",
@@ -539,15 +620,6 @@
       "class": "General",
       "status": "Active",
       "expires": "2030-12-23",
-      "checked": "2026-12-24"
-    },
-    "poland|ginger": {
-      "name": "Ginger Poland",
-      "frn": "0016124026",
-      "call": "KB3OQH",
-      "class": "General",
-      "status": "Active",
-      "expires": "2027-03-03",
       "checked": "2026-12-24"
     },
     "poland|harold": {
