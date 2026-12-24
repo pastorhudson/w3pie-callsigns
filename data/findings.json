@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-24T19:05:39Z",
+  "generated": "2026-12-24T19:19:07Z",
   "fcc_data_date": "2026-12-20",
   "gmrs_data_date": "2026-12-20",
   "roster_source": "https://w3pie.org/index.php/membership-roster/",
@@ -112,5 +112,51 @@
     "Cathy Hart"
   ],
   "silent_keys": [],
-  "edits": []
+  "edits": [
+    {
+      "group": "name",
+      "row": 8,
+      "last": "Breckinridge",
+      "first": "Elizabeth",
+      "column": "Last",
+      "from": "Breckinridge",
+      "to": "Breckenridge"
+    },
+    {
+      "group": "name",
+      "row": 14,
+      "last": "Connor",
+      "first": "Reid",
+      "column": "Last",
+      "from": "Connor",
+      "to": "Conner"
+    },
+    {
+      "group": "name",
+      "row": 49,
+      "last": "Linder",
+      "first": "Wes",
+      "column": "Last",
+      "from": "Linder",
+      "to": "Lindner"
+    },
+    {
+      "group": "name",
+      "row": 56,
+      "last": "Mathews",
+      "first": "Bill",
+      "column": "Last",
+      "from": "Mathews",
+      "to": "Matthews"
+    },
+    {
+      "group": "name",
+      "row": 66,
+      "last": "Pavelchik",
+      "first": "Joe",
+      "column": "Last",
+      "from": "Pavelchik",
+      "to": "Pavelcik"
+    }
+  ]
 }
