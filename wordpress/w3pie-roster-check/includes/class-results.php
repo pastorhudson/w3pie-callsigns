@@ -87,7 +87,16 @@ final class Results {
 				}
 			}
 		}
+		$silent = array();
+		if ( isset( $data['silent_keys'] ) && is_array( $data['silent_keys'] ) ) {
+			foreach ( array_slice( $data['silent_keys'], 0, 200 ) as $name ) {
+				if ( is_scalar( $name ) && '' !== trim( (string) $name ) ) {
+					$silent[] = substr( trim( (string) $name ), 0, 120 );
+				}
+			}
+		}
 		return array(
+			'silent_keys'    => $silent,
 			'generated'      => $str( $data, 'generated', 40 ),
 			'fcc_data_date'  => $str( $data, 'fcc_data_date', 20 ),
 			'gmrs_data_date' => $str( $data, 'gmrs_data_date', 20 ),

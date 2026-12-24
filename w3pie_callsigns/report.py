@@ -102,6 +102,9 @@ def markdown(results, data_date="", roster_source="", gmrs_note=""):
     no_call = [_who(r.member) for r in results for f in r.findings if f.kind == c.NO_CALL]
     if no_call:
         out += [f"Not checked (no call sign on the roster): {', '.join(no_call)}.", ""]
+    sk = [_who(r.member) for r in results for f in r.findings if f.kind == c.SILENT_KEY]
+    if sk:
+        out += [f"Silent keys (not checked): {', '.join(sk)}.", ""]
     out += [
         "The updated roster (data/roster.csv in the repository, and roster.html in",
         "the run's download) has the changes above applied. Nothing on w3pie.org is",
@@ -223,6 +226,7 @@ def findings_json(results, headings, data_date="", gmrs_date="", roster_source="
         "counts": {"members": len(results), "updates": updates, "checks": checks},
         "items": items,
         "not_checked": no_call,
+        "silent_keys": [_who(r.member) for r in results for f in r.findings if f.kind == c.SILENT_KEY],
         "edits": edits(results, headings),
     }
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"

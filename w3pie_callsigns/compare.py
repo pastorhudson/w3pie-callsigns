@@ -21,6 +21,7 @@ NAME_SPELLING = "name_spelling"
 EXPIRING = "expiring"
 SHARED_CALL = "shared_call"
 NO_CALL = "no_call"
+SILENT_KEY = "silent_key"
 SPELLING = "spelling"
 GMRS_CHANGED = "gmrs_changed"
 GMRS_MISSING = "gmrs_missing"
@@ -34,6 +35,11 @@ CHECKS = (NOT_ACTIVE, NOT_FOUND, NAME_DIFFERS, EXPIRING, SHARED_CALL,
           GMRS_NOT_ACTIVE, GMRS_NOT_FOUND, GMRS_NAME_DIFFERS, GMRS_EXPIRING)
 TIDY = (SPELLING,)
 NAMES = (NAME_SPELLING,)
+
+
+def is_silent_key(text):
+    """The roster's Category marks a member who has died ("Silent Key" or "SK")."""
+    return norm(text) in ("silentkey", "sk")
 
 
 def roster_class(text):
@@ -153,6 +159,10 @@ def check(members, index, state=None, today=None, expiring_days=90):
     for m in members:
         r = Result(member=m, call=m.call, category=m.category, gmrs=m.gmrs)
         results.append(r)
+        if is_silent_key(m.category):
+            # Remembered on the roster; their license isn't checked.
+            r.findings.append(Finding(SILENT_KEY, m))
+            continue
         wanted_class = roster_class(m.category)
         if wanted_class and m.category != wanted_class:
             r.findings.append(Finding(SPELLING, m, old=m.category, new=wanted_class))
@@ -224,6 +234,8 @@ def check_gmrs(results, index, today=None, expiring_days=90):
     today = today or dt.date.today()
     for r in results:
         m = r.member
+        if any(f.kind == SILENT_KEY for f in r.findings):
+            continue
         frns = set()
         if r.license is not None and r.license.frn:
             frns.add(r.license.frn)

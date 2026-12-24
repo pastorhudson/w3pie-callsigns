@@ -89,6 +89,9 @@ final class Report_Page {
 			if ( ! empty( $results['not_checked'] ) ) {
 				$out[] = '<p>Not checked (no call sign on the roster): ' . $h( implode( ', ', $results['not_checked'] ) ) . '.</p>';
 			}
+			if ( ! empty( $results['silent_keys'] ) ) {
+				$out[] = '<p>Silent keys (not checked): ' . $h( implode( ', ', $results['silent_keys'] ) ) . '.</p>';
+			}
 			if ( ! empty( $csv['view'] ) && ! empty( $csv['download'] ) ) {
 				$out[] = '<p>The whole roster with these changes applied: <a href="' . $h( $csv['view'] ) . '" target="_blank" rel="noopener">view roster.csv on GitHub</a> or <a href="' . $h( $csv['download'] ) . '">download it</a>.</p>';
 			}

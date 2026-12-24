@@ -12,6 +12,7 @@ each member with the FCC's amateur license data, and tells you what changed:
 - **GMRS calls** in the roster's GMRS column: expired, expiring, not found,
   licensed to someone else, renewed under a new call, or missing from the
   roster when the member holds one
+- members whose Category is **Silent Key** (or SK) are listed but not checked
 - members who **share a call sign** on the roster, small spelling slips in
   the Category column, and last names the FCC spells a little differently
 
@@ -51,13 +52,19 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
   page and on Tools → Roster Check.
 - adds **Tools → Roster Check**, which shows the same list, fetches new results
   on demand, and lists the changes for the roster page (call sign, class, GMRS)
-  with a tick box each. **Tick all** and **Untick all** set every box, and a
+  with a tick box each (nothing is ticked to start with). **Tick all** and **Untick all** set every box, and a
   box for each kind of change (new call signs, license class changes, GMRS
   calls, spelling fixes) ticks or unticks all of that kind.
   **Apply ticked changes** edits just those cells of the
   roster table. A cell is changed only while it still holds the value the check
   saw, and the page keeps a revision so it can be undone. Nothing changes on
   the roster page until someone presses the button.
+- **Add a member**: a form with a field for each roster column adds a row in
+  alphabetical order and renumbers the # column. The next weekly check verifies
+  the new member's call sign and class.
+- **Mark a silent key**: pick a member and their Category becomes "Silent Key".
+  They stay on the roster, and the weekly check stops checking their license
+  (it lists them as silent keys instead). Every change keeps a page revision.
 
 Install: download `w3pie-roster-check-<date>.zip` from this repository's
 Releases, then Plugins → Add New Plugin → Upload Plugin. Later versions show up
