@@ -1,0 +1,241 @@
+import datetime as dt
+import json
+import os
+import tempfile
+import unittest
+
+from w3pie_callsigns import __main__ as cli
+from w3pie_callsigns import compare, report, roster, uls
+
+from .fixtures import en, make_zip
+
+TODAY = dt.date(2026, 12, 24)
+
+ROSTER_HTML = """
+<h2>Members of UARC – W3PIE</h2>
+<figure class="wp-block-table"><table><thead>
+<tr><th>#</th><th>Last</th><th>First</th><th>Call</th><th>GMRS</th><th>Category</th><th>Anniversary</th></tr>
+</thead><tbody>
+<tr><td>1</td><td>Aesoph</td><td>Michael</td><td>KC3GMG</td><td></td><td>General</td><td></td></tr>
+<tr><td>2</td><td>Bachinski</td><td>Eric</td><td>KC3QBT</td><td></td><td>Technician</td><td></td></tr>
+<tr><td>3</td><td>Barchiesi</td><td>Stephen</td><td>KB3IVK</td><td></td><td>General</td><td>2/4/2026</td></tr>
+<tr><td>4</td><td>Dorsey</td><td>Ann</td><td>KC3OLD</td><td></td><td>Extra</td><td></td></tr>
+<tr><td>5</td><td>Evans</td><td>Bob</td><td>N3EXP</td><td></td><td>General</td><td></td></tr>
+<tr><td>6</td><td>Fry</td><td>Carl</td><td>KC3NONE</td><td></td><td>General</td><td></td></tr>
+<tr><td>7</td><td>Gage</td><td>Dina</td><td>KC3RE</td><td></td><td>General</td><td></td></tr>
+<tr><td>8</td><td>Hart</td><td>Cathy</td><td></td><td></td><td>Family member</td><td></td></tr>
+<tr><td>9</td><td>Ives</td><td>Joe</td><td>kc3typ</td><td></td><td>Technitian</td><td></td></tr>
+<tr><td>10</td><td>Poland</td><td>Harold</td><td>KB3OQH</td><td></td><td>Advanced</td><td></td></tr>
+<tr><td>11</td><td>Poland</td><td>Ginger</td><td>KB3OQH</td><td></td><td>Advanced</td><td></td></tr>
+<tr><td>12</td><td>Quinn</td><td>Pat</td><td>W3SOON</td><td></td><td>Extra</td><td></td></tr>
+<tr><td>13</td><td>Ross</td><td>Lee</td><td>KC3NEW</td><td></td><td></td><td></td></tr>
+</tbody></table></figure>
+<p>Not all members are pictured.</p>
+"""
+
+LICENSES = [
+    dict(usi="1", call="KC3GMG", first="Michael", last="Aesoph", frn="0000000001", cls="G"),
+    # Upgraded Technician -> General, same call.
+    dict(usi="2", call="KC3QBT", first="Eric", last="Bachinski", frn="0000000002", cls="G", prev_cls="T"),
+    # New vanity call: old license canceled, new one points back to it.
+    dict(usi="3", call="KB3IVK", first="Stephen", last="Barchiesi", frn="0000000003", cls="G", status="C",
+         grant="02/01/2015", cancel="06/01/2026"),
+    dict(usi="4", call="W3SB", first="Stephen", last="Barchiesi", frn="0000000003", cls="E", prev="KB3IVK",
+         prev_cls="G", grant="06/01/2026"),
+    # Ann changed calls long ago; old call no longer in the data (found by saved FRN).
+    dict(usi="5", call="AD3NEW", first="Ann", last="Dorsey", frn="0000000005", cls="E", grant="03/01/2024"),
+    # Expired.
+    dict(usi="6", call="N3EXP", first="Bob", last="Evans", frn="0000000006", cls="G", status="E",
+         expire="03/01/2025"),
+    # Dina's old call was reissued to a stranger after hers lapsed.
+    dict(usi="7", call="KC3RE", first="Zed", last="Stranger", frn="0000000099", cls="T", grant="09/01/2026"),
+    dict(usi="8", call="KC3TYP", first="Joe", last="Ives", frn="0000000008", cls="T"),
+    dict(usi="9", call="KB3OQH", first="Harold", last="Poland", frn="0000000009", cls="A"),
+    dict(usi="10", call="W3SOON", first="Pat", last="Quinn", frn="0000000010", cls="E", expire="02/01/2027"),
+    dict(usi="11", call="KC3NEW", first="Lee", last="Ross", frn="0000000011", cls="T"),
+    # Someone unrelated, never matched.
+    dict(usi="12", call="K3XYZ", first="No", last="Body", frn="0000000012", cls="T"),
+]
+
+STATE = {"dorsey|ann": {"frn": "0000000005", "call": "KC3OLD"}}
+
+
+def run():
+    members, headings = roster.from_html(ROSTER_HTML)
+    calls = [m.call for m in members] + [s["call"] for s in STATE.values()]
+    index = uls.load(make_zip(LICENSES), calls, [s["frn"] for s in STATE.values()])
+    return members, headings, compare.check(members, index, STATE, today=TODAY)
+
+
+def kinds(results, last, first=None):
+    for r in results:
+        if r.member.last == last and (first is None or r.member.first == first):
+            return {f.kind: f for f in r.findings}, r
+    raise AssertionError(last)
+
+
+class RosterTest(unittest.TestCase):
+    def test_reads_table(self):
+        members, headings = roster.from_html(ROSTER_HTML)
+        self.assertEqual(len(members), 13)
+        self.assertEqual(headings[3], "Call")
+        self.assertEqual(members[0].name, "Michael Aesoph")
+        self.assertEqual(members[8].call, "KC3TYP")
+        self.assertEqual(members[0].key, "aesoph|michael")
+
+    def test_csv_with_name_column(self):
+        members, _ = roster.from_csv("Name,Call Sign\nRon Hudson,N3RON\n")
+        self.assertEqual((members[0].first, members[0].last, members[0].call), ("Ron", "Hudson", "N3RON"))
+
+    def test_no_call_column(self):
+        self.assertEqual(roster.from_html("<table><tr><th>A</th></tr><tr><td>1</td></tr></table>"), ([], []))
+
+
+class ClassNameTest(unittest.TestCase):
+    def test_spellings(self):
+        cases = {"Technitian": "Technician", "Genera;": "General", "Amateur Extra": "Extra",
+                 "Tech Plus": "Technician Plus", "Advanced": "Advanced", "Family member": None, "": None}
+        for text, want in cases.items():
+            self.assertEqual(compare.roster_class(text), want, text)
+
+
+class NameTest(unittest.TestCase):
+    def test_last_names(self):
+        def m(last):
+            return roster.Member(row=1, columns={"Last": last}, last_col="Last")
+        lic = uls.License(usi="1", last="SMITH-JONES", entity_name="SMITH-JONES, ANN")
+        self.assertTrue(compare._name_matches(m("Jones"), lic))
+        self.assertTrue(compare._name_matches(m("Smith-Jones"), lic))
+        self.assertFalse(compare._name_matches(m("Smithson"), lic))
+        lic = uls.License(usi="2", last="WALKER", suffix="JR")
+        self.assertTrue(compare._name_matches(m("Walker Jr."), lic))
+
+
+class UlsTest(unittest.TestCase):
+    def test_joins_broken_record(self):
+        broken = en("50", "W3BRK", "Al", "Broken", "0000000050").split("|")
+        broken[7] = "BROKEN,\r\nAL"
+        index = uls.load(make_zip([], raw_en="|".join(broken) + "\r\n"), ["W3BRK"])
+        self.assertEqual(index.licenses["50"].frn, "0000000050")
+
+    def test_only_keeps_what_matters(self):
+        index = uls.load(make_zip(LICENSES), ["KC3GMG"])
+        self.assertEqual(set(index.licenses), {"1"})
+        self.assertEqual(index.licenses["1"].class_name, "General")
+
+
+class CheckTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.members, cls.headings, cls.results = run()
+
+    def test_unchanged(self):
+        found, r = kinds(self.results, "Aesoph")
+        self.assertEqual(found, {})
+        self.assertEqual(r.call, "KC3GMG")
+
+    def test_upgrade(self):
+        found, r = kinds(self.results, "Bachinski")
+        self.assertEqual((found["class_changed"].old, found["class_changed"].new), ("Technician", "General"))
+        self.assertEqual(r.category, "General")
+
+    def test_new_call_and_upgrade(self):
+        found, r = kinds(self.results, "Barchiesi")
+        self.assertEqual(found["call_changed"].new, "W3SB")
+        self.assertEqual(found["class_changed"].new, "Extra")
+        self.assertEqual((r.call, r.category), ("W3SB", "Extra"))
+
+    def test_followed_by_saved_frn(self):
+        found, r = kinds(self.results, "Dorsey")
+        self.assertEqual(found["call_changed"].new, "AD3NEW")
+
+    def test_expired(self):
+        found, r = kinds(self.results, "Evans")
+        self.assertEqual(found["not_active"].new, "Expired")
+        self.assertEqual(r.call, "N3EXP")
+
+    def test_not_found(self):
+        found, _ = kinds(self.results, "Fry")
+        self.assertIn("not_found", found)
+
+    def test_reissued_call_is_not_applied(self):
+        found, r = kinds(self.results, "Gage")
+        self.assertEqual(found["name_differs"].new, "Zed Stranger")
+        self.assertEqual(r.call, "KC3RE")
+        self.assertNotIn("class_changed", found)
+
+    def test_no_call(self):
+        found, r = kinds(self.results, "Hart")
+        self.assertIn("no_call", found)
+        self.assertEqual(r.category, "Family member")
+
+    def test_spelling(self):
+        found, r = kinds(self.results, "Ives")
+        self.assertEqual(found["spelling"].new, "Technician")
+        self.assertNotIn("class_changed", found)
+
+    def test_shared_call(self):
+        found, _ = kinds(self.results, "Poland", "Ginger")
+        self.assertEqual(found["shared_call"].note, "Harold Poland")
+
+    def test_expiring(self):
+        found, _ = kinds(self.results, "Quinn")
+        self.assertEqual(found["expiring"].note, "2027-02-01")
+
+    def test_class_missing(self):
+        found, r = kinds(self.results, "Ross")
+        self.assertEqual(found["class_missing"].new, "Technician")
+        self.assertEqual(r.category, "Technician")
+
+    def test_state_skips_doubtful(self):
+        state = compare.new_state(self.results, today=TODAY)
+        self.assertEqual(state["barchiesi|stephen"]["call"], "W3SB")
+        self.assertEqual(state["barchiesi|stephen"]["frn"], "0000000003")
+        self.assertNotIn("gage|dina", state)
+        self.assertNotIn("fry|carl", state)
+
+    def test_report(self):
+        md = report.markdown(self.results, data_date="2026-12-20")
+        self.assertIn("**Stephen Barchiesi**: new call sign KB3IVK → W3SB", md)
+        self.assertIn("**Eric Bachinski** (KC3QBT): Technician → General", md)
+        self.assertIn("licKey=4", md)
+        self.assertIn("## Update the roster (5)", md)
+        self.assertIn("Not checked (no call sign on the roster): Cathy Hart.", md)
+
+    def test_updated_roster(self):
+        text = report.roster_csv(self.results, self.headings)
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "#,Last,First,Call,GMRS,Category,Anniversary")
+        self.assertEqual(lines[3], "3,Barchiesi,Stephen,W3SB,,Extra,2/4/2026")
+        self.assertEqual(lines[9], "9,Ives,Joe,KC3TYP,,Technician,")
+        html = report.roster_html(self.results, self.headings)
+        self.assertIn("<td>W3SB</td>", html)
+
+
+class CliTest(unittest.TestCase):
+    def test_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            uls_path = os.path.join(tmp, "l_amat.zip")
+            with open(uls_path, "wb") as f:
+                f.write(make_zip(LICENSES).read())
+            roster_path = os.path.join(tmp, "roster.html")
+            with open(roster_path, "w", encoding="utf-8") as f:
+                f.write(ROSTER_HTML)
+            state_path = os.path.join(tmp, "data", "members.json")
+            with open(os.path.join(tmp, "seed.json"), "w") as f:
+                json.dump({"members": STATE}, f)
+            os.makedirs(os.path.dirname(state_path))
+            os.replace(os.path.join(tmp, "seed.json"), state_path)
+            out = os.path.join(tmp, "out")
+            code = cli.main(["--uls", uls_path, "--roster-file", roster_path, "--state", state_path,
+                             "--write-state", "--out", out])
+            self.assertEqual(code, 0)
+            summary = json.load(open(os.path.join(out, "summary.json")))
+            self.assertEqual(summary, {"members": 13, "updates": 5, "checks": 6})
+            saved = json.load(open(state_path))["members"]
+            self.assertEqual(saved["dorsey|ann"]["call"], "AD3NEW")
+            self.assertTrue(os.path.exists(os.path.join(out, "roster.html")))
+
+
+if __name__ == "__main__":
+    unittest.main()

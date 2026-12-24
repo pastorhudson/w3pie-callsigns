@@ -1,0 +1,109 @@
+name: Roster check
+
+# The FCC posts a complete amateur license file every Sunday, so the check runs
+# Monday morning. It can also be run by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays 14:00 UTC (9 or 10 AM Eastern)
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: roster-check-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ROSTER_URL: ${{ vars.ROSTER_URL || 'https://w3pie.org/index.php/membership-roster/' }}
+  ULS_URL: https://data.fcc.gov/download/pub/uls/complete/l_amat.zip
+  USER_AGENT: "w3pie-callsigns roster check (+https://github.com/${{ github.repository }})"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v
+
+  check:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the FCC amateur license file
+        run: |
+          curl -fsSL --retry 3 --retry-delay 20 -A "$USER_AGENT" -o l_amat.zip "$ULS_URL"
+          ls -l l_amat.zip
+          unzip -l l_amat.zip | grep -E 'HD.dat|EN.dat|AM.dat'
+
+      - name: Check the roster
+        run: |
+          state_args="--state data/members.json"
+          # Pull requests only report; scheduled and manual runs remember FRNs.
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            state_args="$state_args --write-state"
+          fi
+          if [ -f roster.csv ]; then
+            roster_args="--roster-file roster.csv"
+          else
+            roster_args="--roster-url $ROSTER_URL"
+          fi
+          python -m w3pie_callsigns --uls l_amat.zip $roster_args $state_args --out out
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the updated roster
+        uses: actions/upload-artifact@v4
+        with:
+          name: roster-check
+          path: out/
+
+      - name: Save member FRNs
+        if: github.event_name != 'pull_request'
+        run: |
+          if git status --porcelain data/members.json | grep -q .; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/members.json
+            git commit -m "Update member list from FCC data"
+            git push
+          fi
+
+      - name: Open or update the roster issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'EOF'
+          import json, os
+          s = json.load(open("out/summary.json"))
+          open(os.environ["GITHUB_ENV"], "a").write(f"FINDINGS={s['updates'] + s['checks']}\n")
+          EOF
+          gh label create roster-check --color 1d76db --description "Weekly FCC roster check" --force >/dev/null
+          number=$(gh issue list --label roster-check --state open --json number --jq '.[0].number // empty')
+          # Only the finding lines decide whether anything is new.
+          fingerprint=$(grep -E '^- ' out/report.md | sha256sum | cut -c1-16)
+          body="$(cat out/report.md)
+
+          [Download the updated roster](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) (roster-check artifact).
+
+          <!-- fingerprint: $fingerprint -->"
+          if [ "$FINDINGS" -gt 0 ]; then
+            if [ -z "$number" ]; then
+              gh issue create --label roster-check --title "Roster check: changes found" --body "$body"
+            elif ! gh issue view "$number" --json body --jq .body | grep -q "fingerprint: $fingerprint"; then
+              gh issue edit "$number" --body "$body"
+              gh issue comment "$number" --body "This week's FCC check found something new. The list above is up to date."
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "This week's FCC check found nothing to change."
+          fi
