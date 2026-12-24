@@ -135,7 +135,7 @@ final class Updater {
 		}
 		$notes = '' !== $release['notes'] ? '<pre style="white-space:pre-wrap">' . esc_html( $release['notes'] ) . '</pre>' : '';
 		return (object) array(
-			'name'          => 'W3PIE Roster Check',
+			'name'          => 'W3PIE Roster Manager',
 			'slug'          => self::SLUG,
 			'version'       => $release['version'],
 			'author'        => 'W3PIE',

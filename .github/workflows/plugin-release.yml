@@ -1,4 +1,4 @@
-# Builds the W3PIE Roster Check WordPress plugin zip.
+# Builds the W3PIE Roster Manager WordPress plugin zip.
 #
 # - Push to main that changes the plugin: publishes a GitHub Release named for
 #   the date in New York time, such as 2026.12.24, with the zip attached. A
@@ -78,5 +78,5 @@ jobs:
         run: |
           gh release create "$VERSION" "$ZIP" \
             --target "$GITHUB_SHA" \
-            --title "W3PIE Roster Check $VERSION" \
+            --title "W3PIE Roster Manager $VERSION" \
             --generate-notes

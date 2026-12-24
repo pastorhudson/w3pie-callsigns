@@ -21,7 +21,7 @@ final class Report_Page {
 	const TITLE = 'AA Roster Changes';
 
 	/** Bump when the page's layout changes, so pages written before are redrawn. */
-	const LAYOUT = 2;
+	const LAYOUT = 3;
 
 	/** The title used before; a page still called this is renamed. */
 	const OLD_TITLE = 'Roster Changes';
@@ -96,7 +96,7 @@ final class Report_Page {
 				$out[] = '<p>The whole roster with these changes applied: <a href="' . $h( $csv['view'] ) . '" target="_blank" rel="noopener">view roster.csv on GitHub</a> or <a href="' . $h( $csv['download'] ) . '">download it</a>.</p>';
 			}
 			if ( ! empty( $results['edits'] ) && '' !== $admin_url ) {
-				$out[] = '<p><a href="' . $h( $admin_url ) . '">Review and apply these changes to the roster page</a> (Tools &gt; Roster Check).</p>';
+				$out[] = '<p><a href="' . $h( $admin_url ) . '">Review and apply these changes to the roster page</a> (Tools &gt; Roster Manager).</p>';
 			}
 		}
 		return "<!-- wp:html -->\n" . implode( "\n", $out ) . "\n<!-- /wp:html -->";

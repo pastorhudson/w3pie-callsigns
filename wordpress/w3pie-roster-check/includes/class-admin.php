@@ -1,7 +1,8 @@
 <?php
 /**
- * Tools > Roster Check: the latest results, a button to fetch them now, the
- * settings, and the changes to apply to the roster page.
+ * Tools > Roster Manager: the latest results, a button to fetch them now, the
+ * settings, the changes to apply to the roster page, adding, removing and
+ * marking members, and the printable roster.
  *
  * @package W3PIE_Roster_Check
  */
@@ -30,6 +31,8 @@ final class Admin {
 		add_action( 'admin_post_w3pie_roster_check_settings', array( __CLASS__, 'handle_settings' ) );
 		add_action( 'admin_post_w3pie_roster_check_add', array( __CLASS__, 'handle_add' ) );
 		add_action( 'admin_post_w3pie_roster_check_silent_key', array( __CLASS__, 'handle_silent_key' ) );
+		add_action( 'admin_post_w3pie_roster_check_remove', array( __CLASS__, 'handle_remove' ) );
+		add_action( 'admin_post_w3pie_roster_check_print', array( __CLASS__, 'handle_print' ) );
 	}
 
 	/**
@@ -37,8 +40,8 @@ final class Admin {
 	 */
 	public static function menu() {
 		add_management_page(
-			__( 'Roster Check', 'w3pie-roster-check' ),
-			__( 'Roster Check', 'w3pie-roster-check' ),
+			__( 'Roster Manager', 'w3pie-roster-check' ),
+			__( 'Roster Manager', 'w3pie-roster-check' ),
 			'edit_pages',
 			self::SLUG,
 			array( __CLASS__, 'render' )
@@ -276,6 +279,118 @@ final class Admin {
 	}
 
 	/**
+	 * Remove a member's row from the roster page.
+	 */
+	public static function handle_remove() {
+		$page = self::editable_roster( 'w3pie_roster_check_remove' );
+		$pick = isset( $_POST['member'] ) ? sanitize_text_field( wp_unslash( $_POST['member'] ) ) : '';
+		$sure = ! empty( $_POST['confirm'] );
+		$call = '';
+		foreach ( Roster_Table::choices( $page->post_content ) as $m ) {
+			if ( $m['_pick'] === $pick ) {
+				$call = self::call_of( $m );
+				break;
+			}
+		}
+		$seen = isset( $_POST['call'] ) ? sanitize_text_field( wp_unslash( $_POST['call'] ) ) : '';
+		if ( '' === $pick || ! $sure ) {
+			self::flash( 'error', __( 'Nobody was removed. Choose a member and tick the box to confirm.', 'w3pie-roster-check' ) );
+			wp_safe_redirect( self::url( 'flash' ) );
+			exit;
+		}
+		$out = Roster_Table::remove_row( $page->post_content, $pick, '' !== $seen ? $seen : $call );
+		if ( '' !== $out['error'] ) {
+			/* translators: 1: member name, 2: reason */
+			self::flash( 'error', sprintf( __( '%1$s wasn\'t removed: %2$s.', 'w3pie-roster-check' ), '' !== $out['name'] ? $out['name'] : __( 'The member', 'w3pie-roster-check' ), $out['error'] ) );
+		} else {
+			self::save_roster( $page, $out['content'] );
+			/* translators: %s: member name */
+			self::flash( 'success', sprintf( __( 'Removed %s from the roster page. If that was a mistake, the page\'s previous revision has them (Pages > Membership Roster > Revisions).', 'w3pie-roster-check' ), $out['name'] ) );
+		}
+		wp_safe_redirect( self::url( 'flash' ) );
+		exit;
+	}
+
+	/**
+	 * The member's call sign, from whichever Call column the roster has.
+	 *
+	 * @param array $m Member row.
+	 * @return string
+	 */
+	private static function call_of( array $m ) {
+		foreach ( Roster_Table::CALL_HEADINGS as $h ) {
+			if ( isset( $m[ $h ] ) ) {
+				return $m[ $h ];
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Send the printable roster PDF.
+	 */
+	public static function handle_print() {
+		if ( ! current_user_can( 'edit_pages' ) ) {
+			wp_die( esc_html__( 'You can\'t do that.', 'w3pie-roster-check' ), 403 );
+		}
+		check_admin_referer( 'w3pie_roster_check_print' );
+		$page = self::roster_page();
+		if ( ! $page ) {
+			wp_die( esc_html__( 'The roster page wasn\'t found. Choose it under Settings on Tools > Roster Manager.', 'w3pie-roster-check' ), 404 );
+		}
+		require_once __DIR__ . '/pdf/class-pdf-document.php';
+		require_once __DIR__ . '/class-roster-print.php';
+		$pdf  = ( new Roster_Print( $page->post_content, self::print_brand() ) )->render();
+		$name = 'w3pie-roster-' . wp_date( 'Y-m-d' ) . '.pdf';
+		nocache_headers();
+		header( 'Content-Type: application/pdf' );
+		header( 'Content-Disposition: inline; filename="' . $name . '"' );
+		header( 'Content-Length: ' . strlen( $pdf ) );
+		header( 'X-Content-Type-Options: nosniff' );
+		echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput -- PDF bytes.
+		exit;
+	}
+
+	/**
+	 * Club name, call sign, place and logo for the printed roster. These come
+	 * from the W3PIE Games plugin's print settings when it is installed, so
+	 * the roster matches the printed crossword; otherwise from the site.
+	 *
+	 * @return array
+	 */
+	public static function print_brand() {
+		$games = get_option( 'w3pie_games_settings', array() );
+		$games = is_array( $games ) ? $games : array();
+		$pick  = static function ( $key, $fallback ) use ( $games ) {
+			return isset( $games[ $key ] ) && '' !== trim( (string) $games[ $key ] ) ? trim( (string) $games[ $key ] ) : $fallback;
+		};
+		$host = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		$ids  = array();
+		$logo = $pick( 'print_logo_url', '' );
+		if ( '' !== $logo ) {
+			$ids[] = (int) attachment_url_to_postid( $logo );
+		}
+		$ids[] = (int) get_theme_mod( 'custom_logo' );
+		$ids[] = (int) get_option( 'site_icon' );
+		$file  = '';
+		foreach ( $ids as $id ) {
+			$path = $id > 0 ? get_attached_file( $id ) : '';
+			if ( $path && preg_match( '/\.(jpe?g|png)$/i', $path ) && is_readable( $path ) ) {
+				$file = $path;
+				break;
+			}
+		}
+		return array(
+			'club'  => $pick( 'print_club_name', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+			'call'  => $pick( 'print_call_sign', 'W3PIE' ),
+			'place' => $pick( 'print_place', '' ),
+			'site'  => preg_replace( '/^www\./i', '', $host ),
+			'logo'  => $file,
+			'date'  => wp_date( get_option( 'date_format', 'F j, Y' ) ),
+		);
+	}
+
+	/**
 	 * Draw the screen.
 	 */
 	public static function render() {
@@ -287,7 +402,7 @@ final class Admin {
 		$status  = is_array( $status ) ? $status : array();
 		$page    = self::roster_page();
 		$report  = (int) get_option( Report_Page::OPTION, 0 );
-		echo '<div class="wrap"><h1>' . esc_html__( 'Roster Check', 'w3pie-roster-check' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Roster Manager', 'w3pie-roster-check' ) . '</h1>';
 
 		self::notice();
 
@@ -319,9 +434,11 @@ final class Admin {
 		submit_button( __( 'Check for new results now', 'w3pie-roster-check' ), 'secondary', 'submit', false );
 		echo '</form>';
 
+		self::render_print( $page );
 		self::render_apply( $results, $page );
 		if ( $page && current_user_can( 'edit_post', $page->ID ) ) {
 			self::render_add( $page );
+			self::render_remove( $page );
 			self::render_silent_key( $page );
 		}
 
@@ -549,6 +666,71 @@ document.addEventListener( 'DOMContentLoaded', function () {
 		echo '</datalist>';
 		submit_button( __( 'Add to the roster page', 'w3pie-roster-check' ), 'secondary' );
 		echo '</form>';
+	}
+
+	/**
+	 * The "Print the roster" button: a PDF handout of the roster page as it
+	 * stands now.
+	 *
+	 * @param \WP_Post|null $page Roster page.
+	 */
+	private static function render_print( $page ) {
+		if ( ! $page ) {
+			return;
+		}
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=w3pie_roster_check_print' ), 'w3pie_roster_check_print' );
+		echo '<h2>' . esc_html__( 'Print the roster', 'w3pie-roster-check' ) . '</h2>';
+		echo '<p>' . esc_html__( 'A PDF handout of the roster page as it is now, with the club\'s name and logo, ready to print and pass out. Silent keys are listed together at the end.', 'w3pie-roster-check' ) . '</p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print roster (PDF)', 'w3pie-roster-check' ) . '</a></p>';
+	}
+
+	/**
+	 * The "Remove a member" form, with a box to tick before it works.
+	 *
+	 * @param \WP_Post $page Roster page.
+	 */
+	private static function render_remove( $page ) {
+		$members = Roster_Table::choices( $page->post_content );
+		if ( ! $members ) {
+			return;
+		}
+		echo '<h2>' . esc_html__( 'Remove a member', 'w3pie-roster-check' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Takes the member\'s row off the roster page and renumbers the rest. The page keeps a revision, so a removal can be undone from the page\'s Revisions. To keep someone who has passed away on the roster, mark them as a silent key instead.', 'w3pie-roster-check' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="w3pie-remove-form">';
+		wp_nonce_field( 'w3pie_roster_check_remove' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_remove">';
+		echo '<input type="hidden" name="call" id="w3pie-remove-call" value="">';
+		echo '<p><select name="member" id="w3pie-remove-member" required><option value="">' . esc_html__( 'Choose a member', 'w3pie-roster-check' ) . '</option>';
+		foreach ( $members as $m ) {
+			$call  = self::call_of( $m );
+			$label = $m['_last'] . ', ' . $m['_first'] . ( '' !== $call ? ' (' . $call . ')' : '' );
+			echo '<option value="' . esc_attr( $m['_pick'] ) . '" data-call="' . esc_attr( $call ) . '">' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></p>';
+		echo '<p><label><input type="checkbox" name="confirm" value="1" required> ' . esc_html__( 'Yes, remove this member from the roster page', 'w3pie-roster-check' ) . '</label></p>';
+		submit_button( __( 'Remove from the roster page', 'w3pie-roster-check' ), 'delete', 'submit', false );
+		echo '</form>';
+		?>
+<script>
+document.addEventListener( 'DOMContentLoaded', function () {
+	var form = document.getElementById( 'w3pie-remove-form' );
+	var pick = document.getElementById( 'w3pie-remove-member' );
+	if ( ! form || ! pick ) {
+		return;
+	}
+	pick.addEventListener( 'change', function () {
+		var opt = pick.options[ pick.selectedIndex ];
+		document.getElementById( 'w3pie-remove-call' ).value = opt ? ( opt.getAttribute( 'data-call' ) || '' ) : '';
+	} );
+	form.addEventListener( 'submit', function ( e ) {
+		var opt = pick.options[ pick.selectedIndex ];
+		if ( ! opt || ! opt.value || ! window.confirm( <?php echo wp_json_encode( __( 'Remove this member from the roster page?', 'w3pie-roster-check' ) ); ?> + '\n\n' + opt.text ) ) {
+			e.preventDefault();
+		}
+	} );
+} );
+</script>
+		<?php
 	}
 
 	/**

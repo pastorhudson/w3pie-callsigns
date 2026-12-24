@@ -14,3 +14,5 @@ require $dir . '/includes/class-roster-table.php';
 require $dir . '/includes/class-results.php';
 require $dir . '/includes/class-report-page.php';
 require $dir . '/includes/class-updater.php';
+require $dir . '/includes/pdf/class-pdf-document.php';
+require $dir . '/includes/class-roster-print.php';
