@@ -40,6 +40,9 @@ final class Updater {
 	/** @var string Plugin folder on disk. */
 	private $dir;
 
+	/** @var string Main plugin file. */
+	private $file;
+
 	/**
 	 * @param string $file    Main plugin file.
 	 * @param string $version Installed version.
@@ -48,6 +51,7 @@ final class Updater {
 		$this->basename = plugin_basename( $file );
 		$this->version  = (string) $version;
 		$this->dir      = dirname( $file );
+		$this->file     = $file;
 	}
 
 	/**
@@ -96,7 +100,20 @@ final class Updater {
 			'package'      => $release['package'],
 			'requires'     => isset( $plugin_data['RequiresWP'] ) ? $plugin_data['RequiresWP'] : '',
 			'requires_php' => isset( $plugin_data['RequiresPHP'] ) ? $plugin_data['RequiresPHP'] : '',
+			'icons'        => $this->icons(),
 			'banners'      => array(),
+		);
+	}
+
+	/**
+	 * The plugin's icon, shown on the Dashboard > Updates screen.
+	 *
+	 * @return array
+	 */
+	public function icons() {
+		return array(
+			'1x' => plugins_url( 'assets/icon/icon-128x128.png', $this->file ),
+			'2x' => plugins_url( 'assets/icon/icon-256x256.png', $this->file ),
 		);
 	}
 
