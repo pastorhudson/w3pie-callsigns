@@ -19,6 +19,7 @@ concurrency:
 env:
   ROSTER_URL: ${{ vars.ROSTER_URL || 'https://w3pie.org/index.php/membership-roster/' }}
   ULS_URL: https://data.fcc.gov/download/pub/uls/complete/l_amat.zip
+  GMRS_URL: https://data.fcc.gov/download/pub/uls/complete/l_gmrs.zip
   USER_AGENT: "w3pie-callsigns roster check (+https://github.com/${{ github.repository }})"
 
 jobs:
@@ -46,6 +47,17 @@ jobs:
           ls -l l_amat.zip
           unzip -l l_amat.zip | grep -E 'HD.dat|EN.dat|AM.dat'
 
+      - name: Download the FCC GMRS license file
+        run: |
+          # The GMRS check is extra: if this file can't be had, the amateur check still runs.
+          if curl -fsSL --retry 3 --retry-delay 20 -A "$USER_AGENT" -o l_gmrs.zip "$GMRS_URL"; then
+            ls -l l_gmrs.zip
+            unzip -l l_gmrs.zip | grep -E 'HD.dat|EN.dat'
+          else
+            rm -f l_gmrs.zip
+            echo "::warning title=GMRS not checked::Couldn't download $GMRS_URL"
+          fi
+
       - name: Check the roster
         run: |
           state_args="--state data/members.json"
@@ -58,7 +70,9 @@ jobs:
           else
             roster_args="--roster-url $ROSTER_URL"
           fi
-          python -m w3pie_callsigns --uls l_amat.zip $roster_args $state_args --out out
+          gmrs_args=""
+          if [ -f l_gmrs.zip ]; then gmrs_args="--gmrs l_gmrs.zip"; fi
+          python -m w3pie_callsigns --uls l_amat.zip $gmrs_args $roster_args $state_args --out out
           cat out/report.md >> "$GITHUB_STEP_SUMMARY"
           # Also show the report on the pull request's checks.
           python - <<'EOF'

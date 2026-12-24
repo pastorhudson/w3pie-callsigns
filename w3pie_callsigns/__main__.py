@@ -3,6 +3,8 @@
     python -m w3pie_callsigns --uls l_amat.zip --roster-url URL --out out
     python -m w3pie_callsigns --uls l_amat.zip --roster-file roster.csv --out out
 
+With --gmrs (l_gmrs.zip), the roster's GMRS column is checked too.
+
 Writes out/report.md, out/roster.csv, out/roster.html and out/summary.json.
 With --state, members' FRNs are read from and saved to that JSON file, so a
 member can still be followed after their old call sign leaves the FCC data.
@@ -47,6 +49,7 @@ def load_state(path):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="w3pie_callsigns", description=__doc__.splitlines()[0])
     p.add_argument("--uls", required=True, help="FCC l_amat.zip")
+    p.add_argument("--gmrs", help="FCC l_gmrs.zip, to check the roster's GMRS column")
     src = p.add_mutually_exclusive_group(required=True)
     src.add_argument("--roster-url", help="roster page with a table that has a Call column")
     src.add_argument("--roster-file", help="roster as .csv or saved .html")
@@ -78,10 +81,21 @@ def main(argv=None):
         frns=[s.get("frn", "") for s in state.values()],
     )
     results = compare.check(members, index, state, expiring_days=args.expiring_days)
+    gmrs_note = ""
+    if args.gmrs and any(m.gmrs_col for m in members[:1]):
+        gindex = uls.load(
+            args.gmrs,
+            calls=[m.gmrs for m in members if m.gmrs],
+            frns=[r.license.frn for r in results if r.license is not None and r.license.frn],
+        )
+        compare.check_gmrs(results, gindex, expiring_days=args.expiring_days)
+        gmrs_note = f"GMRS calls checked against FCC GMRS data of {data_date(args.gmrs)}."
+    elif any(m.gmrs_col for m in members[:1]):
+        gmrs_note = "GMRS calls were not checked this time (no FCC GMRS file)."
     updates, checks = report.counts(results)
 
     os.makedirs(args.out, exist_ok=True)
-    md = report.markdown(results, data_date=data_date(args.uls), roster_source=source)
+    md = report.markdown(results, data_date=data_date(args.uls), roster_source=source, gmrs_note=gmrs_note)
     files = {
         "report.md": md,
         "roster.csv": report.roster_csv(results, headings),

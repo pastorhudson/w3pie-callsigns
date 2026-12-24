@@ -22,9 +22,16 @@ EXPIRING = "expiring"
 SHARED_CALL = "shared_call"
 NO_CALL = "no_call"
 SPELLING = "spelling"
+GMRS_CHANGED = "gmrs_changed"
+GMRS_MISSING = "gmrs_missing"
+GMRS_NOT_ACTIVE = "gmrs_not_active"
+GMRS_NOT_FOUND = "gmrs_not_found"
+GMRS_NAME_DIFFERS = "gmrs_name_differs"
+GMRS_EXPIRING = "gmrs_expiring"
 
-UPDATES = (CALL_CHANGED, CLASS_CHANGED, CLASS_MISSING)
-CHECKS = (NOT_ACTIVE, NOT_FOUND, NAME_DIFFERS, EXPIRING, SHARED_CALL)
+UPDATES = (CALL_CHANGED, CLASS_CHANGED, CLASS_MISSING, GMRS_CHANGED, GMRS_MISSING)
+CHECKS = (NOT_ACTIVE, NOT_FOUND, NAME_DIFFERS, EXPIRING, SHARED_CALL,
+          GMRS_NOT_ACTIVE, GMRS_NOT_FOUND, GMRS_NAME_DIFFERS, GMRS_EXPIRING)
 TIDY = (SPELLING,)
 NAMES = (NAME_SPELLING,)
 
@@ -70,6 +77,8 @@ class Result:
     findings: list = field(default_factory=list)
     call: str = ""  # call to show on the updated roster
     category: str = ""  # category to show on the updated roster
+    gmrs: str = ""  # GMRS call to show on the updated roster
+    gmrs_license: object = None
 
 
 SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "v"}
@@ -142,7 +151,7 @@ def check(members, index, state=None, today=None, expiring_days=90):
 
     results = []
     for m in members:
-        r = Result(member=m, call=m.call, category=m.category)
+        r = Result(member=m, call=m.call, category=m.category, gmrs=m.gmrs)
         results.append(r)
         wanted_class = roster_class(m.category)
         if wanted_class and m.category != wanted_class:
@@ -196,6 +205,64 @@ def check(members, index, state=None, today=None, expiring_days=90):
     return results
 
 
+def _expiring(lic, today, days):
+    expires = iso_date(lic.expire_date)
+    if not expires:
+        return ""
+    left = (dt.date.fromisoformat(expires) - today).days
+    return expires if 0 <= left <= days else ""
+
+
+def check_gmrs(results, index, today=None, expiring_days=90):
+    """Check each member's GMRS call sign against the FCC GMRS licenses.
+
+    A member is tied to a GMRS license by the FRN of their amateur license
+    (the same person has one FRN for both) or by the GMRS call on the roster
+    when the license is in a name that matches theirs. A GMRS license covers
+    the holder's family, so two members may share one.
+    """
+    today = today or dt.date.today()
+    for r in results:
+        m = r.member
+        frns = set()
+        if r.license is not None and r.license.frn:
+            frns.add(r.license.frn)
+        on_roster = index.by_call(m.gmrs) if m.gmrs else []
+        for lic in on_roster:
+            if lic.frn and (_name_matches(m, lic) or _name_close(m, lic)):
+                frns.add(lic.frn)
+        held = [l for f in frns for l in index.by_frn(f)]
+        if m.gmrs:
+            # The roster's call itself, when it belongs to the same family.
+            held += [l for l in on_roster if l.frn in frns]
+        if not held:
+            if m.gmrs and on_roster:
+                lic = max(on_roster, key=lambda l: l.sort_key())
+                name = (" ".join(p for p in (lic.first, lic.last) if p) or lic.entity_name).title()
+                r.findings.append(Finding(GMRS_NAME_DIFFERS, m, old=m.gmrs, new=name, license=lic))
+            elif m.gmrs:
+                r.findings.append(Finding(GMRS_NOT_FOUND, m, old=m.gmrs))
+            continue
+        # Prefer the roster's own call while it is active, then the newest active one.
+        lic = max(held, key=lambda l: (l.active, l.call == m.gmrs, iso_date(l.grant_date)))
+        r.gmrs_license = lic
+        if not lic.active:
+            if m.gmrs:
+                when = iso_date(lic.expire_date or lic.cancel_date)
+                r.findings.append(Finding(GMRS_NOT_ACTIVE, m, old=lic.call, new=lic.status_name, note=when, license=lic))
+            continue
+        if not m.gmrs:
+            r.findings.append(Finding(GMRS_MISSING, m, new=lic.call, license=lic))
+            r.gmrs = lic.call
+        elif lic.call != m.gmrs:
+            r.findings.append(Finding(GMRS_CHANGED, m, old=m.gmrs, new=lic.call, license=lic))
+            r.gmrs = lic.call
+        expires = _expiring(lic, today, expiring_days)
+        if expires and m.gmrs:
+            r.findings.append(Finding(GMRS_EXPIRING, m, old=lic.call, note=expires, license=lic))
+    return results
+
+
 def new_state(results, today=None):
     """What to remember for next time: each member's FRN and current license."""
     today = (today or dt.date.today()).isoformat()
@@ -213,4 +280,7 @@ def new_state(results, today=None):
             "expires": iso_date(lic.expire_date),
             "checked": today,
         }
+        if r.gmrs_license is not None and r.gmrs_license.active:
+            out[r.member.key]["gmrs"] = r.gmrs_license.call
+            out[r.member.key]["gmrs_expires"] = iso_date(r.gmrs_license.expire_date)
     return out
