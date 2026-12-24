@@ -99,6 +99,27 @@ def _fcc_last(lic):
     return lic.last or lic.entity_name.split(",")[0]
 
 
+def cased_like(roster, fcc):
+    """The FCC's spelling of a name in the roster's style of capitals.
+
+    The FCC often stores names in capitals ("MATTHEWS"). Letters the roster
+    shares with it keep the roster's case, added letters are lower case, and
+    a name the FCC writes in mixed case is kept as the FCC has it.
+    """
+    fcc = fcc.strip()
+    if not fcc or fcc != fcc.upper() or not roster:
+        return fcc
+    out = []
+    sm = difflib.SequenceMatcher(None, roster.lower(), fcc.lower())
+    for op, a1, a2, b1, b2 in sm.get_opcodes():
+        if op == "equal":
+            out.append(roster[a1:a2])
+        else:
+            out.append(fcc[b1:b2].lower())
+    text = "".join(out)
+    return text[:1].upper() + text[1:]
+
+
 def _name_matches(member, lic):
     """Same last name (ignores spaces, Jr./Sr., either half of a hyphenated name)."""
     mine = _last_name_parts(member.last)
@@ -187,7 +208,7 @@ def check(members, index, state=None, today=None, expiring_days=90):
                 r.findings.append(Finding(NAME_DIFFERS, m, old=m.name, new=fcc_name, license=lic))
                 r.license = None
                 continue
-            r.findings.append(Finding(NAME_SPELLING, m, old=m.last, new=_fcc_last(lic).title(), license=lic))
+            r.findings.append(Finding(NAME_SPELLING, m, old=m.last, new=cased_like(m.last, _fcc_last(lic)), license=lic))
         if len(calls_seen.get(m.call, [])) > 1 and lic.call == m.call and not _first_matches(m, lic):
             # Two members listed under one call; this license is the other one's.
             r.license = None

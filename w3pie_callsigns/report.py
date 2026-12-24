@@ -169,11 +169,33 @@ def item(f):
 
 
 def edits(results, headings):
-    """Cell changes for the roster page: group (call, class, spelling or gmrs),
-    row, member name, column, from, to."""
+    """Cell changes for the roster page: group (call, class, spelling, gmrs or
+    name), row, member name, column, from, to.
+
+    Name corrections are offered here but left out of roster.csv, because the
+    FCC's spelling isn't always the right one: the webmaster decides."""
     out = []
     for r, row in zip(results, updated_rows(results, headings)):
         m = r.member
+        for f in r.findings:
+            if f.kind != c.NAME_SPELLING or not f.new or f.new == m.last:
+                continue
+            if m.last_col:
+                column, old, new = m.last_col, m.columns.get(m.last_col, ""), f.new
+            elif m.name_col:
+                column, old = m.name_col, m.columns.get(m.name_col, "")
+                new = " ".join(p for p in (m.first, f.new) if p)
+            else:
+                continue
+            out.append({
+                "group": "name",
+                "row": m.row,
+                "last": m.last,
+                "first": m.first,
+                "column": column.strip(),
+                "from": old,
+                "to": new,
+            })
         for heading, new in zip(headings, row):
             if heading not in (m.call_col, m.class_col, m.gmrs_col) or not heading:
                 continue

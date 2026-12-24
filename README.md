@@ -58,7 +58,11 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
   on demand, and lists the changes for the roster page (call sign, class, GMRS)
   with a tick box each (nothing is ticked to start with). **Tick all** and **Untick all** set every box, and a
   box for each kind of change (new call signs, license class changes, GMRS
-  calls, spelling fixes) ticks or unticks all of that kind.
+  calls, spelling fixes, name corrections) ticks or unticks all of that kind.
+  **Name corrections** offer the FCC's spelling of a last name that is a
+  letter or two off ("Mathews" → "Matthews"), in the roster's style of
+  capitals. The FCC is sometimes the one that's wrong, so they're never
+  ticked for you and aren't put into `data/roster.csv`.
   **Apply ticked changes** edits just those cells of the
   roster table. A cell is changed only while it still holds the value the check
   saw, and the page keeps a revision so it can be undone. Nothing changes on
@@ -69,6 +73,9 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
 - **Mark a silent key**: pick a member and their Category becomes "Silent Key".
   They stay on the roster, and the weekly check stops checking their license
   (it lists them as silent keys instead). Every change keeps a page revision.
+- **Fix a name**: pick a member, and their Last and First names fill in to be
+  corrected and saved. Nothing changes if their row now shows another call
+  sign, or if the new name is already someone else's on the roster.
 - **Remove a member**: pick a member, tick "Yes, remove this member" and
   confirm; their row comes off the roster page and the # column is renumbered.
   If their row changed since the screen was drawn (another call sign), nothing

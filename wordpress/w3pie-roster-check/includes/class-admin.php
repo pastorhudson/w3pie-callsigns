@@ -32,6 +32,7 @@ final class Admin {
 		add_action( 'admin_post_w3pie_roster_check_add', array( __CLASS__, 'handle_add' ) );
 		add_action( 'admin_post_w3pie_roster_check_silent_key', array( __CLASS__, 'handle_silent_key' ) );
 		add_action( 'admin_post_w3pie_roster_check_remove', array( __CLASS__, 'handle_remove' ) );
+		add_action( 'admin_post_w3pie_roster_check_rename', array( __CLASS__, 'handle_rename' ) );
 		add_action( 'admin_post_w3pie_roster_check_print', array( __CLASS__, 'handle_print' ) );
 	}
 
@@ -131,7 +132,7 @@ final class Admin {
 			wp_safe_redirect( self::url( 'none_picked' ) );
 			exit;
 		}
-		$out     = Roster_Table::apply( $page->post_content, $edits );
+		$out     = Roster_Table::apply( $page->post_content, $edits, $all );
 		$applied = 0;
 		foreach ( $out['results'] as $r ) {
 			$applied += 'applied' === $r['status'] ? 1 : 0;
@@ -312,6 +313,37 @@ final class Admin {
 	}
 
 	/**
+	 * Correct a member's name on the roster page.
+	 */
+	public static function handle_rename() {
+		$page  = self::editable_roster( 'w3pie_roster_check_rename' );
+		$pick  = isset( $_POST['member'] ) ? sanitize_text_field( wp_unslash( $_POST['member'] ) ) : '';
+		$last  = isset( $_POST['last'] ) ? sanitize_text_field( wp_unslash( $_POST['last'] ) ) : '';
+		$first = isset( $_POST['first'] ) ? sanitize_text_field( wp_unslash( $_POST['first'] ) ) : '';
+		$seen  = isset( $_POST['call'] ) ? sanitize_text_field( wp_unslash( $_POST['call'] ) ) : '';
+		if ( '' === $pick ) {
+			self::flash( 'error', __( 'No member was chosen, so nothing changed.', 'w3pie-roster-check' ) );
+			wp_safe_redirect( self::url( 'flash' ) );
+			exit;
+		}
+		$out = Roster_Table::rename( $page->post_content, $pick, $last, $first, $seen );
+		$new = trim( $first . ' ' . $last );
+		if ( '' !== $out['error'] ) {
+			/* translators: 1: member name, 2: reason */
+			self::flash( 'error', sprintf( __( '%1$s\'s name wasn\'t changed: %2$s.', 'w3pie-roster-check' ), '' !== $out['name'] ? $out['name'] : __( 'The member', 'w3pie-roster-check' ), $out['error'] ) );
+		} elseif ( ! $out['changed'] ) {
+			/* translators: %s: member name */
+			self::flash( 'warning', sprintf( __( 'The roster already says %s, so nothing changed.', 'w3pie-roster-check' ), $new ) );
+		} else {
+			self::save_roster( $page, $out['content'] );
+			/* translators: 1: old name, 2: new name */
+			self::flash( 'success', sprintf( __( 'Changed %1$s to %2$s on the roster page.', 'w3pie-roster-check' ), $out['name'], $new ) );
+		}
+		wp_safe_redirect( self::url( 'flash' ) );
+		exit;
+	}
+
+	/**
 	 * The member's call sign, from whichever Call column the roster has.
 	 *
 	 * @param array $m Member row.
@@ -438,6 +470,7 @@ final class Admin {
 		self::render_apply( $results, $page );
 		if ( $page && current_user_can( 'edit_post', $page->ID ) ) {
 			self::render_add( $page );
+			self::render_rename( $page );
 			self::render_remove( $page );
 			self::render_silent_key( $page );
 		}
@@ -520,6 +553,9 @@ final class Admin {
 		echo esc_html( sprintf( __( 'Roster page: %s.', 'w3pie-roster-check' ), get_the_title( $page ) ) ) . ' ';
 		echo esc_html__( 'Nothing is ticked to start with. Only the ticked cells change, and only while they still hold the value the check saw.', 'w3pie-roster-check' );
 		echo '</p>';
+		if ( in_array( 'name', array_column( $edits, 'group' ), true ) ) {
+			echo '<p>' . esc_html__( 'Name corrections use the FCC\'s spelling, and the FCC is sometimes the one that\'s wrong. Tick only the ones you know are right; any other name can be fixed by hand under "Fix a name" below.', 'w3pie-roster-check' ) . '</p>';
+		}
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'w3pie_roster_check_apply' );
 		echo '<input type="hidden" name="action" value="w3pie_roster_check_apply">';
@@ -682,6 +718,55 @@ document.addEventListener( 'DOMContentLoaded', function () {
 		echo '<h2>' . esc_html__( 'Print the roster', 'w3pie-roster-check' ) . '</h2>';
 		echo '<p>' . esc_html__( 'A PDF handout of the roster page as it is now, with the club\'s name and logo, ready to print and pass out. Silent keys are listed together at the end.', 'w3pie-roster-check' ) . '</p>';
 		echo '<p><a class="button button-primary" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print roster (PDF)', 'w3pie-roster-check' ) . '</a></p>';
+	}
+
+	/**
+	 * The "Fix a name" form: pick a member, and their Last and First names
+	 * fill in to be corrected.
+	 *
+	 * @param \WP_Post $page Roster page.
+	 */
+	private static function render_rename( $page ) {
+		$members = Roster_Table::choices( $page->post_content );
+		if ( ! $members ) {
+			return;
+		}
+		echo '<h2>' . esc_html__( 'Fix a name', 'w3pie-roster-check' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Corrects how a member\'s name is spelled on the roster page. Pick the member, change the name, and save. The page keeps a revision.', 'w3pie-roster-check' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="w3pie-rename-form">';
+		wp_nonce_field( 'w3pie_roster_check_rename' );
+		echo '<input type="hidden" name="action" value="w3pie_roster_check_rename">';
+		echo '<input type="hidden" name="call" id="w3pie-rename-call" value="">';
+		echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="w3pie-rename-member">' . esc_html__( 'Member', 'w3pie-roster-check' ) . '</label></th><td>';
+		echo '<select name="member" id="w3pie-rename-member" required><option value="">' . esc_html__( 'Choose a member', 'w3pie-roster-check' ) . '</option>';
+		foreach ( $members as $m ) {
+			$call  = self::call_of( $m );
+			$label = $m['_last'] . ', ' . $m['_first'] . ( '' !== $call ? ' (' . $call . ')' : '' );
+			echo '<option value="' . esc_attr( $m['_pick'] ) . '" data-call="' . esc_attr( $call ) . '" data-last="' . esc_attr( $m['_last'] ) . '" data-first="' . esc_attr( $m['_first'] ) . '">' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></td></tr>';
+		echo '<tr><th scope="row"><label for="w3pie-rename-last">' . esc_html__( 'Last name', 'w3pie-roster-check' ) . '</label></th><td><input type="text" class="regular-text" id="w3pie-rename-last" name="last" required></td></tr>';
+		echo '<tr><th scope="row"><label for="w3pie-rename-first">' . esc_html__( 'First name', 'w3pie-roster-check' ) . '</label></th><td><input type="text" class="regular-text" id="w3pie-rename-first" name="first"></td></tr>';
+		echo '</table>';
+		submit_button( __( 'Save the name on the roster page', 'w3pie-roster-check' ), 'secondary' );
+		echo '</form>';
+		?>
+<script>
+document.addEventListener( 'DOMContentLoaded', function () {
+	var pick = document.getElementById( 'w3pie-rename-member' );
+	if ( ! pick ) {
+		return;
+	}
+	pick.addEventListener( 'change', function () {
+		var opt = pick.options[ pick.selectedIndex ];
+		var get = function ( name ) { return opt ? ( opt.getAttribute( 'data-' + name ) || '' ) : ''; };
+		document.getElementById( 'w3pie-rename-call' ).value = get( 'call' );
+		document.getElementById( 'w3pie-rename-last' ).value = get( 'last' );
+		document.getElementById( 'w3pie-rename-first' ).value = get( 'first' );
+	} );
+} );
+</script>
+		<?php
 	}
 
 	/**
