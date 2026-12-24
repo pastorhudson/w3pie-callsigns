@@ -26,6 +26,7 @@ final class Results {
 		'class'    => 'License class changes',
 		'gmrs'     => 'GMRS calls',
 		'spelling' => 'Category spelling fixes',
+		'name'     => 'Name corrections',
 	);
 
 	/**
@@ -115,6 +116,9 @@ final class Results {
 	 */
 	public static function group_for( $edit ) {
 		$column = strtolower( $edit['column'] );
+		if ( in_array( trim( $column ), array( 'last', 'first', 'name', 'last name', 'first name' ), true ) ) {
+			return 'name';
+		}
 		if ( false !== strpos( $column, 'gmrs' ) ) {
 			return 'gmrs';
 		}

@@ -366,6 +366,17 @@ class FindingsJsonTest(unittest.TestCase):
         self.assertEqual(edits[("Ross", "Category")]["from"], "")
         # A call now held by someone else is never an edit.
         self.assertNotIn(("Gage", "Call"), edits)
+        # The FCC's spelling of a name is offered, not put in roster.csv.
+        self.assertEqual(edits[("Mathews", "Last")], {"group": "name", "row": 14, "last": "Mathews", "first": "Bill",
+                                                       "column": "Last", "from": "Mathews", "to": "Matthews"})
+        self.assertIn(",Mathews,Bill,", report.roster_csv(results, headings))
+
+    def test_name_case(self):
+        self.assertEqual(compare.cased_like("Mathews", "MATTHEWS"), "Matthews")
+        self.assertEqual(compare.cased_like("DeGusipe", "DEGUSSIPE"), "DeGussipe")
+        self.assertEqual(compare.cased_like("McKinney", "MCKINNY"), "McKinny")
+        self.assertEqual(compare.cased_like("Linder", "LINDNER"), "Lindner")
+        self.assertEqual(compare.cased_like("Conner", "Connor"), "Connor")
 
 
 class CliTest(unittest.TestCase):

@@ -162,14 +162,26 @@ final class Roster_Table {
 	 * A cell is changed only when it still holds the value the check saw, so a
 	 * change someone already made by hand is never overwritten.
 	 *
-	 * @param string $content Page content.
-	 * @param array  $edits   Edits: last, first, column, from, to.
+	 * A member whose last name a name correction changed is still found by the
+	 * corrected name, so their other changes and an already-made correction
+	 * are recognised.
+	 *
+	 * @param string     $content Page content.
+	 * @param array      $edits   Edits: last, first, column, from, to.
+	 * @param array|null $all     Every edit in the results (for name corrections
+	 *                            already made); defaults to $edits.
 	 * @return array Keys content (new content) and results (one per edit: status applied, done or skipped, and a reason).
 	 */
-	public static function apply( $content, $edits ) {
+	public static function apply( $content, $edits, $all = null ) {
 		$results = array();
 		$table   = self::find( $content );
 		$changes = array();
+		$renamed = array();
+		foreach ( null === $all ? $edits : $all as $e ) {
+			if ( 'last' === strtolower( trim( (string) ( isset( $e['column'] ) ? $e['column'] : '' ) ) ) && isset( $e['last'], $e['to'] ) ) {
+				$renamed[ self::key( $e['last'] ) . '|' . self::key( isset( $e['first'] ) ? $e['first'] : '' ) ] = (string) $e['to'];
+			}
+		}
 		foreach ( $edits as $n => $edit ) {
 			$results[ $n ] = array(
 				'status' => 'skipped',
@@ -185,6 +197,10 @@ final class Roster_Table {
 				continue;
 			}
 			$row = self::row_for( $table, $edit );
+			$who = self::key( isset( $edit['last'] ) ? $edit['last'] : '' ) . '|' . self::key( isset( $edit['first'] ) ? $edit['first'] : '' );
+			if ( null === $row && isset( $renamed[ $who ] ) ) {
+				$row = self::row_for( $table, array( 'last' => $renamed[ $who ], 'first' => isset( $edit['first'] ) ? $edit['first'] : '' ) );
+			}
 			if ( null === $row ) {
 				$results[ $n ]['reason'] = 'no single row for this member';
 				continue;
@@ -441,6 +457,95 @@ final class Roster_Table {
 			return $out;
 		}
 		$out['error'] = 'that member is no longer on the roster page';
+		return $out;
+	}
+
+	/**
+	 * Correct a member's name in the roster table: the Last and First cells,
+	 * or the Name cell when the table has one name column.
+	 *
+	 * @param string $content Page content.
+	 * @param string $pick    The member's "_pick" value from choices().
+	 * @param string $last    New last name.
+	 * @param string $first   New first name.
+	 * @param string $call    Call sign the form showed, if any (see remove_row()).
+	 * @return array Keys content, error ('' when changed or nothing to change), name (old) and changed (bool).
+	 */
+	public static function rename( $content, $pick, $last, $first, $call = '' ) {
+		$out   = array(
+			'content' => $content,
+			'error'   => '',
+			'name'    => '',
+			'changed' => false,
+		);
+		$last  = trim( preg_replace( '/\s+/u', ' ', (string) $last ) );
+		$first = trim( preg_replace( '/\s+/u', ' ', (string) $first ) );
+		$table = self::find( $content );
+		if ( null === $table ) {
+			$out['error'] = 'no roster table with a Call column on the page';
+			return $out;
+		}
+		if ( '' === $last ) {
+			$out['error'] = 'a last name is needed';
+			return $out;
+		}
+		$h        = $table['headings'];
+		$call_col = null;
+		foreach ( self::CALL_HEADINGS as $c ) {
+			if ( isset( $h[ $c ] ) ) {
+				$call_col = $h[ $c ];
+				break;
+			}
+		}
+		$seen   = array();
+		$target = null;
+		$new    = self::key( $last ) . '|' . self::key( $first );
+		foreach ( self::members_of( $table ) as $n => $m ) {
+			$key          = self::key( $m['_last'] ) . '|' . self::key( $m['_first'] );
+			$seen[ $key ] = isset( $seen[ $key ] ) ? $seen[ $key ] + 1 : 1;
+			if ( null === $target && $key . '|' . $seen[ $key ] === (string) $pick ) {
+				$target      = $n + 1;
+				$out['name'] = trim( $m['_first'] . ' ' . $m['_last'] );
+				$old_key     = $key;
+			}
+		}
+		if ( null === $target ) {
+			$out['error'] = 'that member is no longer on the roster page';
+			return $out;
+		}
+		$now = null !== $call_col && isset( $table['rows'][ $target ][ $call_col ] ) ? $table['rows'][ $target ][ $call_col ]['text'] : '';
+		if ( '' !== (string) $call && 0 !== strcasecmp( $now, (string) $call ) ) {
+			$out['error'] = 'their row now shows another call sign (' . ( '' === $now ? 'none' : $now ) . '), so it was left alone';
+			return $out;
+		}
+		if ( $new !== $old_key && isset( $seen[ $new ] ) ) {
+			$out['error'] = trim( $first . ' ' . $last ) . ' is already on the roster';
+			return $out;
+		}
+		if ( isset( $h['last'] ) ) {
+			$cells = array( $h['last'] => $last );
+			if ( isset( $h['first'] ) ) {
+				$cells[ $h['first'] ] = $first;
+			}
+		} elseif ( isset( $h['name'] ) ) {
+			$cells = array( $h['name'] => trim( $first . ' ' . $last ) );
+		} else {
+			$out['error'] = 'the table has no Last or Name column';
+			return $out;
+		}
+		krsort( $cells );
+		foreach ( $cells as $col => $text ) {
+			if ( ! isset( $table['rows'][ $target ][ $col ] ) ) {
+				continue;
+			}
+			$cell = $table['rows'][ $target ][ $col ];
+			if ( $cell['text'] === $text ) {
+				continue;
+			}
+			$content        = substr( $content, 0, $cell['start'] ) . self::cell_html( $cell['html'], $cell['text'], $text ) . substr( $content, $cell['end'] );
+			$out['changed'] = true;
+		}
+		$out['content'] = $content;
 		return $out;
 	}
 
