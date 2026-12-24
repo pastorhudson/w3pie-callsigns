@@ -96,3 +96,6 @@ function wp_remote_retrieve_header( $r, $h ) {
 function plugin_basename( $file ) {
 	return basename( dirname( $file ) ) . '/' . basename( $file );
 }
+function plugins_url( $path, $file ) {
+	return 'https://example.test/wp-content/plugins/' . basename( dirname( $file ) ) . '/' . $path;
+}
