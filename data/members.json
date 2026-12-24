@@ -1,0 +1,950 @@
+{
+  "updated": "2026-12-24",
+  "members": {
+    "aesoph|michael": {
+      "name": "Michael Aesoph",
+      "frn": "0025288044",
+      "call": "KC3GMG",
+      "class": "General",
+      "status": "Active",
+      "expires": "2036-02-19",
+      "checked": "2026-12-24"
+    },
+    "alviar|tony": {
+      "name": "Tony Alviar",
+      "frn": "0003285491",
+      "call": "KA3VOR",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-02-06",
+      "checked": "2026-12-24"
+    },
+    "bachinski|eric": {
+      "name": "Eric Bachinski",
+      "frn": "0029114535",
+      "call": "KC3QBT",
+      "class": "General",
+      "status": "Active",
+      "expires": "2030-09-21",
+      "checked": "2026-12-24"
+    },
+    "barchiesi|stephen": {
+      "name": "Stephen Barchiesi",
+      "frn": "0008035438",
+      "call": "KB3IVK",
+      "class": "General",
+      "status": "Active",
+      "expires": "2032-12-04",
+      "checked": "2026-12-24"
+    },
+    "billetz|stephen": {
+      "name": "Stephen Billetz",
+      "frn": "0003342359",
+      "call": "AA3KC",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2032-03-31",
+      "checked": "2026-12-24"
+    },
+    "boyd|harrison": {
+      "name": "Harrison Boyd",
+      "frn": "0036941235",
+      "call": "KD3BGG",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2035-05-09",
+      "checked": "2026-12-24"
+    },
+    "boyd|harry": {
+      "name": "Harry Boyd",
+      "frn": "0036943470",
+      "call": "KD3BFZ",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2035-05-08",
+      "checked": "2026-12-24"
+    },
+    "burkholder|stephen": {
+      "name": "Stephen Burkholder",
+      "frn": "0024465494",
+      "call": "W3SJB",
+      "class": "General",
+      "status": "Active",
+      "expires": "2029-05-04",
+      "checked": "2026-12-24"
+    },
+    "butvin|joseph": {
+      "name": "Joseph Butvin",
+      "frn": "0017570169",
+      "call": "KB3QQT",
+      "class": "General",
+      "status": "Active",
+      "expires": "2028-03-19",
+      "checked": "2026-12-24"
+    },
+    "chuprinko|joyce": {
+      "name": "Joyce Chuprinko",
+      "frn": "0008609331",
+      "call": "KA3CUT",
+      "class": "General",
+      "status": "Active",
+      "expires": "2033-04-11",
+      "checked": "2026-12-24"
+    },
+    "colvin|william": {
+      "name": "William Colvin",
+      "frn": "0015643240",
+      "call": "WA3UDZ",
+      "class": "General",
+      "status": "Active",
+      "expires": "2026-11-14",
+      "checked": "2026-12-24"
+    },
+    "derryberry|donald": {
+      "name": "Donald Derryberry",
+      "frn": "0003350865",
+      "call": "KA3LZD",
+      "class": "General",
+      "status": "Active",
+      "expires": "2026-11-22",
+      "checked": "2026-12-24"
+    },
+    "derryberry|phoebe": {
+      "name": "Phoebe Derryberry",
+      "frn": "0018146357",
+      "call": "N3GYJ",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2029-01-20",
+      "checked": "2026-12-24"
+    },
+    "derryberry|roy": {
+      "name": "Roy Derryberry",
+      "frn": "0006224299",
+      "call": "KD3LZ",
+      "class": "Advanced",
+      "status": "Active",
+      "expires": "2029-01-20",
+      "checked": "2026-12-24"
+    },
+    "dice|crystal": {
+      "name": "Crystal Dice",
+      "frn": "0036569259",
+      "call": "KD3AOS",
+      "class": "General",
+      "status": "Active",
+      "expires": "2035-02-06",
+      "checked": "2026-12-24"
+    },
+    "ealy|joseph": {
+      "name": "Joseph Ealy",
+      "frn": "0003382660",
+      "call": "W3IR",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-01-14",
+      "checked": "2026-12-24"
+    },
+    "edmond|ed": {
+      "name": "Ed Edmond",
+      "frn": "0038668679",
+      "call": "KD3DOX",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2036-07-25",
+      "checked": "2026-12-24"
+    },
+    "franks|david": {
+      "name": "David Franks",
+      "frn": "0013491675",
+      "call": "KB3MHG",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-05-18",
+      "checked": "2026-12-24"
+    },
+    "french|charles": {
+      "name": "Charles French",
+      "frn": "0003353182",
+      "call": "KC3YR",
+      "class": "Advanced",
+      "status": "Active",
+      "expires": "2028-01-07",
+      "checked": "2026-12-24"
+    },
+    "frum|christopher": {
+      "name": "Christopher Frum",
+      "frn": "0036474872",
+      "call": "KF8DIS",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2035-02-06",
+      "checked": "2026-12-24"
+    },
+    "garletts|randy": {
+      "name": "Randy Garletts",
+      "frn": "0003247632",
+      "call": "NR5N",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-07-31",
+      "checked": "2026-12-24"
+    },
+    "gemas|douglas": {
+      "name": "Douglas Gemas",
+      "frn": "0015009046",
+      "call": "KF3EP",
+      "class": "Advanced",
+      "status": "Active",
+      "expires": "2036-07-31",
+      "checked": "2026-12-24"
+    },
+    "gillard|mike": {
+      "name": "Mike Gillard",
+      "frn": "0026495200",
+      "call": "N3MEG",
+      "class": "General",
+      "status": "Active",
+      "expires": "2027-06-10",
+      "checked": "2026-12-24"
+    },
+    "gillott|howard": {
+      "name": "Howard Gillott",
+      "frn": "0033231390",
+      "call": "KC3VJQ",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2033-01-04",
+      "checked": "2026-12-24"
+    },
+    "gillott|nora": {
+      "name": "Nora Gillott",
+      "frn": "0036537058",
+      "call": "KD3AMF",
+      "class": "General",
+      "status": "Active",
+      "expires": "2035-01-17",
+      "checked": "2026-12-24"
+    },
+    "glidden|jack": {
+      "name": "Jack Glidden",
+      "frn": "0005107032",
+      "call": "K3OZB",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2033-10-17",
+      "checked": "2026-12-24"
+    },
+    "gottfreid|ray": {
+      "name": "Ray Gottfreid",
+      "frn": "0016156515",
+      "call": "KA3QFD",
+      "class": "General",
+      "status": "Active",
+      "expires": "2027-10-10",
+      "checked": "2026-12-24"
+    },
+    "green|james": {
+      "name": "James Green",
+      "frn": "0030510689",
+      "call": "KC3RLB",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2031-03-04",
+      "checked": "2026-12-24"
+    },
+    "guesman|larry": {
+      "name": "Larry Guesman",
+      "frn": "0033309980",
+      "call": "KC3VOA",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2033-02-09",
+      "checked": "2026-12-24"
+    },
+    "hart|philip": {
+      "name": "Philip Hart",
+      "frn": "0003372968",
+      "call": "W3FNY",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2028-03-02",
+      "checked": "2026-12-24"
+    },
+    "hawks|robert": {
+      "name": "Robert Hawks",
+      "frn": "0035917905",
+      "call": "KC3ZTC",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2034-09-14",
+      "checked": "2026-12-24"
+    },
+    "horvath|andrew": {
+      "name": "Andrew Horvath",
+      "frn": "0003354792",
+      "call": "WA3NGA",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2036-05-17",
+      "checked": "2026-12-24"
+    },
+    "horvath|mark": {
+      "name": "Mark Horvath",
+      "frn": "0031668866",
+      "call": "KC3TME",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2032-02-11",
+      "checked": "2026-12-24"
+    },
+    "hudson|ron": {
+      "name": "Ron Hudson",
+      "frn": "0035035898",
+      "call": "KC3YOP",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2034-03-05",
+      "checked": "2026-12-24"
+    },
+    "hurley|thomas": {
+      "name": "Thomas Hurley",
+      "frn": "0032096455",
+      "call": "W3TJH",
+      "class": "General",
+      "status": "Active",
+      "expires": "2032-04-23",
+      "checked": "2026-12-24"
+    },
+    "jones|keith": {
+      "name": "Keith Jones",
+      "frn": "0007690761",
+      "call": "KB3IOK",
+      "class": "General",
+      "status": "Active",
+      "expires": "2032-09-19",
+      "checked": "2026-12-24"
+    },
+    "karkowski|dustin": {
+      "name": "Dustin Karkowski",
+      "frn": "0035199140",
+      "call": "KC3YWF",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-04-02",
+      "checked": "2026-12-24"
+    },
+    "kernohan|adam": {
+      "name": "Adam Kernohan",
+      "frn": "0019038728",
+      "call": "KB3THU",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2029-10-03",
+      "checked": "2026-12-24"
+    },
+    "kolencik|rudy": {
+      "name": "Rudy Kolencik",
+      "frn": "0018014050",
+      "call": "WB3JHC",
+      "class": "General",
+      "status": "Active",
+      "expires": "2028-10-16",
+      "checked": "2026-12-24"
+    },
+    "kosco|mike": {
+      "name": "Mike Kosco",
+      "frn": "0004009577",
+      "call": "KA3WOI",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2030-10-30",
+      "checked": "2026-12-24"
+    },
+    "lambo|angie": {
+      "name": "Angie Lambo",
+      "frn": "0023371040",
+      "call": "KC3CDF",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2034-02-19",
+      "checked": "2026-12-24"
+    },
+    "lawing|larry": {
+      "name": "Larry Lawing",
+      "frn": "0035341262",
+      "call": "KJ5HHT",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-07-20",
+      "checked": "2026-12-24"
+    },
+    "markinack|john": {
+      "name": "John Markinack",
+      "frn": "0008204703",
+      "call": "WA3YMM",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2033-09-30",
+      "checked": "2026-12-24"
+    },
+    "martinelli|john": {
+      "name": "John Martinelli",
+      "frn": "0003339157",
+      "call": "K3OD",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2028-03-18",
+      "checked": "2026-12-24"
+    },
+    "martin|dawn": {
+      "name": "Dawn Martin",
+      "frn": "0030872121",
+      "call": "KC3SRY",
+      "class": "General",
+      "status": "Active",
+      "expires": "2031-09-13",
+      "checked": "2026-12-24"
+    },
+    "martin|fred": {
+      "name": "Fred Martin",
+      "frn": "0031344666",
+      "call": "KC3SRX",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2031-09-13",
+      "checked": "2026-12-24"
+    },
+    "martin|jeff": {
+      "name": "Jeff Martin",
+      "frn": "0008800609",
+      "call": "N3ABJ",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-02-28",
+      "checked": "2026-12-24"
+    },
+    "martin|tina": {
+      "name": "Tina Martin",
+      "frn": "0006861256",
+      "call": "WZ3Z",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2032-12-08",
+      "checked": "2026-12-24"
+    },
+    "mckinney|richard": {
+      "name": "Richard McKinney",
+      "frn": "0033560400",
+      "call": "NI3N",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2036-03-24",
+      "checked": "2026-12-24"
+    },
+    "mcknight|matthew": {
+      "name": "Matthew McKnight",
+      "frn": "0036364768",
+      "call": "KD3AHT",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-12-13",
+      "checked": "2026-12-24"
+    },
+    "miller|barry": {
+      "name": "Barry Miller",
+      "frn": "0003374279",
+      "call": "NJ3X",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-06-30",
+      "checked": "2026-12-24"
+    },
+    "nelis|jody": {
+      "name": "Jody Nelis",
+      "frn": "0002522183",
+      "call": "K3JZD",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-03-21",
+      "checked": "2026-12-24"
+    },
+    "nelson|peter": {
+      "name": "Peter Nelson",
+      "frn": "0032818452",
+      "call": "KC3UVY",
+      "class": "General",
+      "status": "Active",
+      "expires": "2032-09-24",
+      "checked": "2026-12-24"
+    },
+    "nimmo|douglas": {
+      "name": "Douglas Nimmo",
+      "frn": "0030319735",
+      "call": "KC3QWL",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-12-23",
+      "checked": "2026-12-24"
+    },
+    "olsavicky|john": {
+      "name": "John Olsavicky",
+      "frn": "0029288453",
+      "call": "KC3PBY",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-03-17",
+      "checked": "2026-12-24"
+    },
+    "perry|spencer": {
+      "name": "Spencer Perry",
+      "frn": "0016942468",
+      "call": "KB3PSZ",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2027-09-20",
+      "checked": "2026-12-24"
+    },
+    "peters|john": {
+      "name": "John Peters",
+      "frn": "0018082164",
+      "call": "K3YIG",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2028-11-30",
+      "checked": "2026-12-24"
+    },
+    "petrosky|francis": {
+      "name": "Francis Petrosky",
+      "frn": "0009892258",
+      "call": "KE3LA",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2033-11-16",
+      "checked": "2026-12-24"
+    },
+    "pierson|mark": {
+      "name": "Mark Pierson",
+      "frn": "0031383995",
+      "call": "K3PPP",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2031-10-13",
+      "checked": "2026-12-24"
+    },
+    "pike|david": {
+      "name": "David Pike",
+      "frn": "0030319719",
+      "call": "KC3QWI",
+      "class": "General",
+      "status": "Active",
+      "expires": "2030-12-23",
+      "checked": "2026-12-24"
+    },
+    "poland|ginger": {
+      "name": "Ginger Poland",
+      "frn": "0016124026",
+      "call": "KB3OQH",
+      "class": "General",
+      "status": "Active",
+      "expires": "2027-03-03",
+      "checked": "2026-12-24"
+    },
+    "poland|harold": {
+      "name": "Harold Poland",
+      "frn": "0016124026",
+      "call": "KB3OQH",
+      "class": "General",
+      "status": "Active",
+      "expires": "2027-03-03",
+      "checked": "2026-12-24"
+    },
+    "pouliot|roland": {
+      "name": "Roland Pouliot",
+      "frn": "0032884736",
+      "call": "K1FKU",
+      "class": "General",
+      "status": "Active",
+      "expires": "2032-11-01",
+      "checked": "2026-12-24"
+    },
+    "pyzdrowski|anthony": {
+      "name": "Anthony Pyzdrowski",
+      "frn": "0004476933",
+      "call": "N3JZN",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2031-08-03",
+      "checked": "2026-12-24"
+    },
+    "pyzdrowski|laura": {
+      "name": "Laura Pyzdrowski",
+      "frn": "0005406269",
+      "call": "N3KTE",
+      "class": "Technician",
+      "status": "Expired",
+      "expires": "2021-12-10",
+      "checked": "2026-12-24"
+    },
+    "quarrick|johnf": {
+      "name": "John F Quarrick",
+      "frn": "0008987158",
+      "call": "KC3CPN",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-04-17",
+      "checked": "2026-12-24"
+    },
+    "quarrick|johnp": {
+      "name": "John P Quarrick",
+      "frn": "0023460660",
+      "call": "KC3CHU",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2034-03-19",
+      "checked": "2026-12-24"
+    },
+    "regal|terry": {
+      "name": "Terry Regal",
+      "frn": "0034192708",
+      "call": "KC3YKM",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2034-02-07",
+      "checked": "2026-12-24"
+    },
+    "ritenour|dan": {
+      "name": "Dan Ritenour",
+      "frn": "0034797795",
+      "call": "KC3YQM",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-03-13",
+      "checked": "2026-12-24"
+    },
+    "roscoe|john": {
+      "name": "John Roscoe",
+      "frn": "0015522337",
+      "call": "AB3FK",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2036-09-20",
+      "checked": "2026-12-24"
+    },
+    "rudik|john": {
+      "name": "John Rudik",
+      "frn": "0006333793",
+      "call": "WB3JNP",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-12-14",
+      "checked": "2026-12-24"
+    },
+    "ruskuski|gary": {
+      "name": "Gary Ruskuski",
+      "frn": "0035395110",
+      "call": "KC3ZKJ",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2034-07-03",
+      "checked": "2026-12-24"
+    },
+    "sandusky|eric": {
+      "name": "Eric Sandusky",
+      "frn": "0011265451",
+      "call": "N3DWS",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2034-08-24",
+      "checked": "2026-12-24"
+    },
+    "scaglion|richard": {
+      "name": "Richard Scaglion",
+      "frn": "0016942419",
+      "call": "N1VA",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2031-10-22",
+      "checked": "2026-12-24"
+    },
+    "sesler|bert": {
+      "name": "Bert Sesler",
+      "frn": "0014210314",
+      "call": "WA3WAW",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2036-01-11",
+      "checked": "2026-12-24"
+    },
+    "sesler|valerie": {
+      "name": "Valerie Sesler",
+      "frn": "0015786650",
+      "call": "N3YSX",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2027-02-21",
+      "checked": "2026-12-24"
+    },
+    "shafer|tiny": {
+      "name": "\u201cTiny\u201d Shafer",
+      "frn": "0020508248",
+      "call": "KD8JID",
+      "class": "General",
+      "status": "Active",
+      "expires": "2028-09-17",
+      "checked": "2026-12-24"
+    },
+    "shaffer|herb": {
+      "name": "Herb Shaffer",
+      "frn": "0005114319",
+      "call": "KA3WSO",
+      "class": "General",
+      "status": "Active",
+      "expires": "2031-09-03",
+      "checked": "2026-12-24"
+    },
+    "shearer|john": {
+      "name": "John Shearer",
+      "frn": "0003347820",
+      "call": "N3ASE",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-02-07",
+      "checked": "2026-12-24"
+    },
+    "sickles|cory": {
+      "name": "Cory Sickles",
+      "frn": "0014780027",
+      "call": "WA3UVV",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2036-04-11",
+      "checked": "2026-12-24"
+    },
+    "sickles|debbie": {
+      "name": "Debbie Sickles",
+      "frn": "0026763722",
+      "call": "KE8HTA",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2027-09-01",
+      "checked": "2026-12-24"
+    },
+    "sikora|richard": {
+      "name": "Richard Sikora",
+      "frn": "0007598055",
+      "call": "KD3XC",
+      "class": "Advanced",
+      "status": "Active",
+      "expires": "2036-07-07",
+      "checked": "2026-12-24"
+    },
+    "smith|glenn": {
+      "name": "Glenn Smith",
+      "frn": "0013491659",
+      "call": "KB3MHF",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-05-18",
+      "checked": "2026-12-24"
+    },
+    "sova|robert": {
+      "name": "Robert Sova",
+      "frn": "0003388402",
+      "call": "WB3LEQ",
+      "class": "General",
+      "status": "Active",
+      "expires": "2028-10-15",
+      "checked": "2026-12-24"
+    },
+    "spears|clifford": {
+      "name": "Clifford Spears",
+      "frn": "0033615410",
+      "call": "KC3WCC",
+      "class": "General",
+      "status": "Active",
+      "expires": "2033-05-13",
+      "checked": "2026-12-24"
+    },
+    "stickle|allen": {
+      "name": "Allen Stickle",
+      "frn": "0008341000",
+      "call": "N3JZP",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2033-02-16",
+      "checked": "2026-12-24"
+    },
+    "suchevits|mary": {
+      "name": "Mary Suchevits",
+      "frn": "0037619244",
+      "call": "KD3CGF",
+      "class": "General",
+      "status": "Active",
+      "expires": "2035-12-11",
+      "checked": "2026-12-24"
+    },
+    "syner|george": {
+      "name": "George Syner",
+      "frn": "0018323329",
+      "call": "WA3OGQ",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2029-03-02",
+      "checked": "2026-12-24"
+    },
+    "syner|john": {
+      "name": "John Syner",
+      "frn": "0009111550",
+      "call": "WA3UVU",
+      "class": "General",
+      "status": "Active",
+      "expires": "2033-09-07",
+      "checked": "2026-12-24"
+    },
+    "sypolt|dave": {
+      "name": "Dave Sypolt",
+      "frn": "0009986340",
+      "call": "KC8YSO",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2034-09-03",
+      "checked": "2026-12-24"
+    },
+    "talkington|bill": {
+      "name": "Bill Talkington",
+      "frn": "0036981348",
+      "call": "KD3BFY",
+      "class": "General",
+      "status": "Active",
+      "expires": "2035-05-08",
+      "checked": "2026-12-24"
+    },
+    "thomas|bonnie": {
+      "name": "Bonnie Thomas",
+      "frn": "0006049704",
+      "call": "N3LMH",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2032-02-03",
+      "checked": "2026-12-24"
+    },
+    "thomas|wayne": {
+      "name": "Wayne Thomas",
+      "frn": "0005406251",
+      "call": "NT3T",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2028-10-27",
+      "checked": "2026-12-24"
+    },
+    "thomson|pierre": {
+      "name": "Pierre Thomson",
+      "frn": "0006965669",
+      "call": "KA2QPG",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2032-07-28",
+      "checked": "2026-12-24"
+    },
+    "tomasic|david": {
+      "name": "David Tomasic",
+      "frn": "0026066324",
+      "call": "N0DVT",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2027-02-24",
+      "checked": "2026-12-24"
+    },
+    "trbovich|jeff": {
+      "name": "Jeff Trbovich",
+      "frn": "0028959039",
+      "call": "K3VGK",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2029-12-07",
+      "checked": "2026-12-24"
+    },
+    "tressler|guy": {
+      "name": "Guy Tressler",
+      "frn": "0009465626",
+      "call": "WA3MJY",
+      "class": "Advanced",
+      "status": "Active",
+      "expires": "2033-10-26",
+      "checked": "2026-12-24"
+    },
+    "ulery|don": {
+      "name": "Don Ulery",
+      "frn": "0035303783",
+      "call": "KC3ZDH",
+      "class": "General",
+      "status": "Active",
+      "expires": "2034-05-11",
+      "checked": "2026-12-24"
+    },
+    "urban|brandon": {
+      "name": "Brandon Urban",
+      "frn": "0037478708",
+      "call": "KD3CGE",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2035-12-11",
+      "checked": "2026-12-24"
+    },
+    "wadsworth|dave": {
+      "name": "Dave Wadsworth",
+      "frn": "0007676406",
+      "call": "N3NRA",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2028-06-30",
+      "checked": "2026-12-24"
+    },
+    "weightman|perry": {
+      "name": "Perry Weightman",
+      "frn": "0032682387",
+      "call": "KC3USH",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2032-08-23",
+      "checked": "2026-12-24"
+    },
+    "werkmeister|dan": {
+      "name": "Dan Werkmeister",
+      "frn": "0028282648",
+      "call": "KC3VRD",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2033-03-08",
+      "checked": "2026-12-24"
+    },
+    "wilburn|eugene": {
+      "name": "Eugene Wilburn",
+      "frn": "0030319727",
+      "call": "KC3QWK",
+      "class": "Extra",
+      "status": "Active",
+      "expires": "2030-12-23",
+      "checked": "2026-12-24"
+    },
+    "wiltrout|forrest": {
+      "name": "Forrest Wiltrout",
+      "frn": "0025620196",
+      "call": "KC3IAK",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2036-10-27",
+      "checked": "2026-12-24"
+    },
+    "wilt|david": {
+      "name": "David Wilt",
+      "frn": "0038315008",
+      "call": "KF8GMH",
+      "class": "Technician",
+      "status": "Active",
+      "expires": "2036-05-06",
+      "checked": "2026-12-24"
+    }
+  }
+}
