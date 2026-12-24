@@ -315,6 +315,30 @@ class GmrsTest(unittest.TestCase):
         self.assertNotIn("gmrs", state["barchiesi|stephen"])
 
 
+class FindingsJsonTest(unittest.TestCase):
+    def test_document(self):
+        members, headings, results = run()
+        doc = json.loads(report.findings_json(results, headings, data_date="2026-12-20", generated="X"))
+        self.assertEqual(doc["version"], 1)
+        self.assertEqual(doc["counts"], {"members": 14, "updates": 8, "checks": 11})
+        texts = {i["text"]: i for i in doc["items"]}
+        item = texts["Stephen Barchiesi: new call sign KB3IVK → W3SB"]
+        self.assertEqual(item["section"], "update")
+        self.assertEqual(item["fcc_url"], compare.ULS_LICENSE_URL.format(usi="4"))
+        self.assertIn("Carl Fry: KC3NONE isn't in the FCC amateur license data", texts)
+        self.assertEqual(texts["Carl Fry: KC3NONE isn't in the FCC amateur license data"]["fcc_url"], "")
+        self.assertEqual(doc["not_checked"], ["Cathy Hart"])
+        edits = {(e["last"], e["column"]): e for e in doc["edits"]}
+        self.assertEqual(edits[("Barchiesi", "Call")], {"row": 3, "last": "Barchiesi", "first": "Stephen",
+                                                         "column": "Call", "from": "KB3IVK", "to": "W3SB"})
+        self.assertEqual((edits[("Ives", "Category")]["from"], edits[("Ives", "Category")]["to"]),
+                         ("Technitian", "Technician"))
+        self.assertEqual(edits[("Ross", "GMRS")]["to"], "WRNEW99")
+        self.assertEqual(edits[("Ross", "Category")]["from"], "")
+        # A call now held by someone else is never an edit.
+        self.assertNotIn(("Gage", "Call"), edits)
+
+
 class CliTest(unittest.TestCase):
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -344,6 +368,7 @@ class CliTest(unittest.TestCase):
             self.assertNotIn("poland|ginger", saved)
             self.assertIn("poland|harold", saved)
             self.assertTrue(os.path.exists(os.path.join(out, "roster.html")))
+            self.assertEqual(json.load(open(os.path.join(out, "findings.json")))["counts"]["updates"], 8)
 
 
 if __name__ == "__main__":

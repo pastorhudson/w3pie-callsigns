@@ -1,0 +1,82 @@
+# Builds the W3PIE Roster Check WordPress plugin zip.
+#
+# - Push to main that changes the plugin: publishes a GitHub Release named for
+#   the date in New York time, such as 2026.12.24, with the zip attached. A
+#   second release the same day is 2026.12.24.2, then .3, and so on. The
+#   plugin's updater offers these on the site's Plugins screen.
+# - Pull request: builds the same zip as a download on the run, for testing.
+name: Plugin release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wordpress/**"
+      - "tools/build-plugin-zip.sh"
+  pull_request:
+    paths:
+      - "wordpress/**"
+      - "tools/build-plugin-zip.sh"
+      - ".github/workflows/plugin-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Run the plugin tests
+        run: php wordpress/w3pie-roster-check/tests/run.php
+
+      - name: Pick the version
+        id: version
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          base="$(TZ=America/New_York date +%Y.%m.%d)"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            # "-dev" sorts below that day's release, so a test zip never looks newer.
+            version="${base}-dev-pr${PR_NUMBER}"
+          else
+            version="$base"
+            n=1
+            while git ls-remote --exit-code --tags origin "refs/tags/${version}" >/dev/null 2>&1; do
+              n=$((n + 1))
+              version="${base}.${n}"
+            done
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Version: ${version}"
+
+      - name: Build the zip
+        id: zip
+        run: echo "path=$(tools/build-plugin-zip.sh '${{ steps.version.outputs.version }}' dist)" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the zip on the run (pull requests)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v5
+        with:
+          name: w3pie-roster-check-${{ steps.version.outputs.version }}
+          path: ${{ steps.zip.outputs.path }}
+          retention-days: 14
+
+      - name: Publish the release (main)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ZIP: ${{ steps.zip.outputs.path }}
+        run: |
+          gh release create "$VERSION" "$ZIP" \
+            --target "$GITHUB_SHA" \
+            --title "W3PIE Roster Check $VERSION" \
+            --generate-notes
