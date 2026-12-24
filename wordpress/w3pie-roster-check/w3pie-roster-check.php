@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       W3PIE Roster Check
+ * Plugin Name:       W3PIE Roster Manager
  * Plugin URI:        https://github.com/pastorhudson/w3pie-callsigns
- * Description:       Shows the weekly FCC check of the W3PIE membership roster (new call signs, upgrades, GMRS calls, expiring licenses) on a private page, and applies its changes to the roster page when you choose. The FCC work runs on GitHub; this plugin only fetches the results.
+ * Description:       Shows the weekly FCC check of the W3PIE membership roster (new call signs, upgrades, GMRS calls, expiring licenses) on a private page, applies its changes to the roster page when you choose, adds, removes and marks members, and prints the roster as a PDF handout. The FCC work runs on GitHub; this plugin only fetches the results.
  * Version:           0.1.0
  * Requires at least: 6.3
  * Requires PHP:      7.4

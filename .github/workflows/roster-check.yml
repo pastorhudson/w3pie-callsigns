@@ -101,7 +101,7 @@ jobs:
       - name: Save member FRNs, the results and the updated roster
         if: github.event_name != 'pull_request'
         run: |
-          # data/findings.json is what the W3PIE Roster Check plugin reads.
+          # data/findings.json is what the W3PIE Roster Manager plugin reads.
           cp out/findings.json data/findings.json
           # data/roster.csv is the roster with this run's changes applied.
           cp out/roster.csv data/roster.csv

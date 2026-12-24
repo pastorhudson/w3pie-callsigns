@@ -371,6 +371,80 @@ final class Roster_Table {
 	}
 
 	/**
+	 * Each member with the value a form uses to pick them: "last|first|n",
+	 * where n counts rows with the same name (1 for the first), so two rows
+	 * for one person can still be told apart.
+	 *
+	 * @param string $content Page content.
+	 * @return array[] Each member() row with a "_pick" key added.
+	 */
+	public static function choices( $content ) {
+		$seen = array();
+		$out  = array();
+		foreach ( self::members( $content ) as $m ) {
+			$key          = self::key( $m['_last'] ) . '|' . self::key( $m['_first'] );
+			$seen[ $key ] = isset( $seen[ $key ] ) ? $seen[ $key ] + 1 : 1;
+			$m['_pick']   = $key . '|' . $seen[ $key ];
+			$out[]        = $m;
+		}
+		return $out;
+	}
+
+	/**
+	 * Take one member's row out of the roster table and renumber the rest.
+	 *
+	 * @param string $content Page content.
+	 * @param string $pick    The member's "_pick" value from choices().
+	 * @param string $call    Call sign the form showed, if any. When the row
+	 *                        now holds another call, nothing is removed, so a
+	 *                        page edited meanwhile can't lose the wrong person.
+	 * @return array Keys content, error ('' when removed) and name.
+	 */
+	public static function remove_row( $content, $pick, $call = '' ) {
+		$out   = array(
+			'content' => $content,
+			'error'   => '',
+			'name'    => '',
+		);
+		$table = self::find( $content );
+		if ( null === $table ) {
+			$out['error'] = 'no roster table with a Call column on the page';
+			return $out;
+		}
+		$call_col = null;
+		foreach ( self::CALL_HEADINGS as $h ) {
+			if ( isset( $table['headings'][ $h ] ) ) {
+				$call_col = $table['headings'][ $h ];
+				break;
+			}
+		}
+		$seen = array();
+		foreach ( self::members_of( $table ) as $n => $m ) {
+			$key          = self::key( $m['_last'] ) . '|' . self::key( $m['_first'] );
+			$seen[ $key ] = isset( $seen[ $key ] ) ? $seen[ $key ] + 1 : 1;
+			if ( $key . '|' . $seen[ $key ] !== (string) $pick ) {
+				continue;
+			}
+			$row         = $n + 1;
+			$out['name'] = trim( $m['_first'] . ' ' . $m['_last'] );
+			$now         = null !== $call_col && isset( $table['rows'][ $row ][ $call_col ] ) ? $table['rows'][ $row ][ $call_col ]['text'] : '';
+			if ( '' !== (string) $call && 0 !== strcasecmp( $now, (string) $call ) ) {
+				$out['error'] = 'their row now shows another call sign (' . ( '' === $now ? 'none' : $now ) . '), so it was left alone';
+				return $out;
+			}
+			if ( count( $table['rows'] ) < 3 ) {
+				$out['error'] = 'they are the only member left in the table';
+				return $out;
+			}
+			list( $start, $end ) = $table['spans'][ $row ];
+			$out['content']      = self::renumber( substr( $content, 0, $start ) . substr( $content, $end ) );
+			return $out;
+		}
+		$out['error'] = 'that member is no longer on the roster page';
+		return $out;
+	}
+
+	/**
 	 * members() for an already-found table.
 	 *
 	 * @param array $table Result of find().

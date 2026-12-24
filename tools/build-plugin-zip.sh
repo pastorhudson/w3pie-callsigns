@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a zip of the W3PIE Roster Check plugin that WordPress can install as
+# Builds a zip of the W3PIE Roster Manager plugin that WordPress can install as
 # it is (Plugins > Add New Plugin > Upload Plugin). The zip holds one folder,
 # w3pie-roster-check/, without the tests, and with the given version stamped in.
 #

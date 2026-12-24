@@ -37,7 +37,11 @@ email, which is why new items always come as a comment. Weeks with nothing new
 send nothing. Make sure **Email** is on under GitHub's Settings →
 Notifications → Watching.
 
-## The W3PIE Roster Check plugin (on w3pie.org)
+## The W3PIE Roster Manager plugin (on w3pie.org)
+
+The plugin was called W3PIE Roster Check until release 2026.12.24.7. Its
+folder and zip are still named `w3pie-roster-check`, so updates and settings
+carry on as before.
 
 The FCC files are too big for shared hosting, so the weekly check stays on
 GitHub and saves its results in `data/findings.json`. The WordPress plugin in
@@ -49,8 +53,8 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
   **New**. The plugin makes the page itself and keeps it private. You can
   rename it; the plugin only renames a page still called "Roster Changes".
 - links the updated `data/roster.csv` (view on GitHub or download) on that
-  page and on Tools → Roster Check.
-- adds **Tools → Roster Check**, which shows the same list, fetches new results
+  page and on Tools → Roster Manager.
+- adds **Tools → Roster Manager**, which shows the same list, fetches new results
   on demand, and lists the changes for the roster page (call sign, class, GMRS)
   with a tick box each (nothing is ticked to start with). **Tick all** and **Untick all** set every box, and a
   box for each kind of change (new call signs, license class changes, GMRS
@@ -65,13 +69,23 @@ GitHub and saves its results in `data/findings.json`. The WordPress plugin in
 - **Mark a silent key**: pick a member and their Category becomes "Silent Key".
   They stay on the roster, and the weekly check stops checking their license
   (it lists them as silent keys instead). Every change keeps a page revision.
+- **Remove a member**: pick a member, tick "Yes, remove this member" and
+  confirm; their row comes off the roster page and the # column is renumbered.
+  If their row changed since the screen was drawn (another call sign), nothing
+  is removed. Undo it from the page's Revisions.
+- **Print roster (PDF)**: a handout of the roster page as it is now, in the
+  style of the printed W3PIE Crossword: a masthead with the club's name, logo
+  and member count, then every column but # in a ruled table over as many
+  pages as needed, with silent keys listed together at the end. The club name,
+  call sign, place and logo come from W3PIE Games' print settings when that
+  plugin is installed, otherwise from the site's name, logo or icon.
 
 Install: download `w3pie-roster-check-<date>.zip` from this repository's
 Releases, then Plugins → Add New Plugin → Upload Plugin. Later versions show up
 on the Plugins screen as updates. After updating or applying, purge the
 LiteSpeed cache if the page doesn't look changed.
 
-Settings (Tools → Roster Check, administrators): the roster page (defaults to
+Settings (Tools → Roster Manager, administrators): the roster page (defaults to
 the page at `/membership-roster/`) and the results file address.
 
 ## Where the data comes from
