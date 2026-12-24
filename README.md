@@ -1,0 +1,79 @@
+# W3PIE call sign check
+
+Keeps the W3PIE (Uniontown Amateur Radio Club) membership roster in step with
+the FCC. Every Monday a GitHub Action reads the roster on w3pie.org, compares
+each member with the FCC's amateur license data, and tells you what changed:
+
+- a member who has a **new call sign** (vanity or sequential change)
+- a member who **upgraded** (Technician → General → Extra)
+- a license that has **expired or been canceled**, or **expires within 90 days**
+- a roster call sign that **isn't in the FCC data**, or is now held by
+  **someone with a different name** (the call was probably reissued)
+- members who **share a call sign** on the roster, and small spelling slips in
+  the Category column
+
+Nothing on w3pie.org is changed. The results come back two ways:
+
+1. **An issue in this repository** labeled `roster-check`, listing every change
+   with a link to the FCC license page. When a later week finds something new,
+   the issue is updated and gets a comment, so GitHub emails you. When a week
+   finds nothing to change, the issue is closed.
+2. **The updated roster** as `roster.csv` and `roster.html` (a table to paste
+   into the roster page) in the run's `roster-check` download on the Actions tab.
+
+## Where the data comes from
+
+The FCC publishes the whole amateur license database every Sunday at
+`https://data.fcc.gov/download/pub/uls/complete/l_amat.zip`. The check reads three
+of its files:
+
+| File | What we use |
+|---|---|
+| `HD.dat` | call sign, license status, grant and expiry dates |
+| `EN.dat` | licensee name and FRN (FCC Registration Number) |
+| `AM.dat` | operator class, previous call sign and previous class |
+
+A licensee keeps the same FRN when they get a new call sign, and a new license
+records the call sign it replaced. The check uses both to follow a member from
+their old call to the new one. Each member's FRN is saved in
+`data/members.json` after a run, so a member can still be found after the old
+call drops out of the FCC data. A call sign that now belongs to someone with a
+different last name is reported, never applied.
+
+No account or API key is needed. Per-call lookup sites (callook.info, HamDB,
+QRZ) can't search by FRN, which is what finds a changed call, so the bulk file
+is the better fit.
+
+## Roster format
+
+The roster page needs a table with a heading row that includes **Call** and
+either **Last**/**First** or **Name**. A **Category** (or **Class**) column is
+checked against the license class. Other columns (#, GMRS, Anniversary) are
+kept as they are in the updated roster.
+
+To check a different page, set a repository variable named `ROSTER_URL`
+(Settings → Secrets and variables → Actions → Variables). If the website ever
+blocks GitHub, commit the roster as `roster.csv` with the same headings and the
+check will use that file instead.
+
+## Running it
+
+- **Every Monday** at 14:00 UTC, automatically.
+- **Any time**: Actions → Roster check → Run workflow.
+- **Pull requests** run the tests and a report-only check (no issue, nothing saved).
+
+On your own computer (Python 3.10 or newer, nothing to install):
+
+```sh
+curl -fLo l_amat.zip https://data.fcc.gov/download/pub/uls/complete/l_amat.zip
+python -m w3pie_callsigns --uls l_amat.zip \
+  --roster-url https://w3pie.org/index.php/membership-roster/ --out out
+python -m unittest
+```
+
+## Privacy
+
+Everything used is public: the roster page and the FCC license data. The
+saved `data/members.json` holds each member's name, call sign, class, FRN and
+license dates, but no addresses. This repository is public, so anyone can
+read that file. Make the repository private if you'd rather it weren't.
