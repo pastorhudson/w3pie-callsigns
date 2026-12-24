@@ -47,6 +47,8 @@ def line(f):
         return f"- {who}: {f.old} expires {f.note}{_link(f.license)}"
     if f.kind == c.SHARED_CALL:
         return f"- {who} shares {m.call} with {f.note} on the roster"
+    if f.kind == c.NAME_SPELLING:
+        return f"- {who} ({m.call}): the FCC spells the last name {f.new}{_link(f.license)}"
     if f.kind == c.SPELLING:
         return f"- Row {m.row}: \"{f.old}\" → {f.new}"
     return f"- {who}: {f.kind}"
@@ -73,6 +75,7 @@ def markdown(results, data_date="", roster_source=""):
         ("Update the roster", c.UPDATES),
         ("Please check", c.CHECKS),
         ("Spelling fixed in the updated roster", c.TIDY),
+        ("Name spelled differently at the FCC (roster not changed)", c.NAMES),
     ]
     for title, kinds in sections:
         lines = [line(f) for r in results for f in r.findings if f.kind in kinds]

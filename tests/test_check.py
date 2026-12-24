@@ -29,6 +29,7 @@ ROSTER_HTML = """
 <tr><td>11</td><td>Poland</td><td>Ginger</td><td>KB3OQH</td><td></td><td>Advanced</td><td></td></tr>
 <tr><td>12</td><td>Quinn</td><td>Pat</td><td>W3SOON</td><td></td><td>Extra</td><td></td></tr>
 <tr><td>13</td><td>Ross</td><td>Lee</td><td>KC3NEW</td><td></td><td></td><td></td></tr>
+<tr><td>14</td><td>Mathews</td><td>Bill</td><td>KD3DBL</td><td></td><td>Technician</td><td></td></tr>
 </tbody></table></figure>
 <p>Not all members are pictured.</p>
 """
@@ -50,7 +51,9 @@ LICENSES = [
     # Dina's old call was reissued to a stranger after hers lapsed.
     dict(usi="7", call="KC3RE", first="Zed", last="Stranger", frn="0000000099", cls="T", grant="09/01/2026"),
     dict(usi="8", call="KC3TYP", first="Joe", last="Ives", frn="0000000008", cls="T"),
-    dict(usi="9", call="KB3OQH", first="Harold", last="Poland", frn="0000000009", cls="A"),
+    dict(usi="9", call="KB3OQH", first="Harold", last="Poland", frn="0000000009", cls="A", expire="01/31/2027"),
+    # Roster spells the name a little differently; still the same person.
+    dict(usi="13", call="KD3DBL", first="William", last="Matthews", frn="0000000013", cls="G"),
     dict(usi="10", call="W3SOON", first="Pat", last="Quinn", frn="0000000010", cls="E", expire="02/01/2027"),
     dict(usi="11", call="KC3NEW", first="Lee", last="Ross", frn="0000000011", cls="T"),
     # Someone unrelated, never matched.
@@ -77,7 +80,7 @@ def kinds(results, last, first=None):
 class RosterTest(unittest.TestCase):
     def test_reads_table(self):
         members, headings = roster.from_html(ROSTER_HTML)
-        self.assertEqual(len(members), 13)
+        self.assertEqual(len(members), 14)
         self.assertEqual(headings[3], "Call")
         self.assertEqual(members[0].name, "Michael Aesoph")
         self.assertEqual(members[8].call, "KC3TYP")
@@ -107,6 +110,9 @@ class NameTest(unittest.TestCase):
         self.assertTrue(compare._name_matches(m("Jones"), lic))
         self.assertTrue(compare._name_matches(m("Smith-Jones"), lic))
         self.assertFalse(compare._name_matches(m("Smithson"), lic))
+        self.assertTrue(compare._name_matches(m("DeGusipe"), uls.License(usi="3", last="DE GUSIPE")))
+        self.assertTrue(compare._name_close(m("Pavelchik"), uls.License(usi="4", last="PAVELCIK")))
+        self.assertFalse(compare._name_close(m("Gage"), uls.License(usi="5", last="STRANGER")))
         lic = uls.License(usi="2", last="WALKER", suffix="JR")
         self.assertTrue(compare._name_matches(m("Walker Jr."), lic))
 
@@ -175,8 +181,19 @@ class CheckTest(unittest.TestCase):
         self.assertNotIn("class_changed", found)
 
     def test_shared_call(self):
-        found, _ = kinds(self.results, "Poland", "Ginger")
+        found, r = kinds(self.results, "Poland", "Ginger")
+        # The license is Harold's: Ginger gets only the shared-call note.
+        self.assertEqual(set(found), {"shared_call"})
         self.assertEqual(found["shared_call"].note, "Harold Poland")
+        self.assertIsNone(r.license)
+        found, r = kinds(self.results, "Poland", "Harold")
+        self.assertEqual(set(found), {"shared_call", "expiring"})
+
+    def test_name_spelled_differently(self):
+        found, r = kinds(self.results, "Mathews")
+        self.assertEqual(found["name_spelling"].new, "Matthews")
+        self.assertEqual(found["class_changed"].new, "General")
+        self.assertEqual(r.category, "General")
 
     def test_expiring(self):
         found, _ = kinds(self.results, "Quinn")
@@ -199,7 +216,8 @@ class CheckTest(unittest.TestCase):
         self.assertIn("**Stephen Barchiesi**: new call sign KB3IVK → W3SB", md)
         self.assertIn("**Eric Bachinski** (KC3QBT): Technician → General", md)
         self.assertIn("licKey=4", md)
-        self.assertIn("## Update the roster (5)", md)
+        self.assertIn("## Update the roster (6)", md)
+        self.assertIn("**Bill Mathews** (KD3DBL): the FCC spells the last name Matthews", md)
         self.assertIn("Not checked (no call sign on the roster): Cathy Hart.", md)
 
     def test_updated_roster(self):
@@ -231,7 +249,7 @@ class CliTest(unittest.TestCase):
                              "--write-state", "--out", out])
             self.assertEqual(code, 0)
             summary = json.load(open(os.path.join(out, "summary.json")))
-            self.assertEqual(summary, {"members": 13, "updates": 5, "checks": 6})
+            self.assertEqual(summary, {"members": 14, "updates": 6, "checks": 7})
             saved = json.load(open(state_path))["members"]
             self.assertEqual(saved["dorsey|ann"]["call"], "AD3NEW")
             self.assertTrue(os.path.exists(os.path.join(out, "roster.html")))

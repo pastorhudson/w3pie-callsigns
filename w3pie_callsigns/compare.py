@@ -1,6 +1,7 @@
 """Match roster members to FCC licenses and list what changed."""
 
 import datetime as dt
+import difflib
 import re
 from dataclasses import dataclass, field
 
@@ -16,6 +17,7 @@ CLASS_MISSING = "class_missing"
 NOT_ACTIVE = "not_active"
 NOT_FOUND = "not_found"
 NAME_DIFFERS = "name_differs"
+NAME_SPELLING = "name_spelling"
 EXPIRING = "expiring"
 SHARED_CALL = "shared_call"
 NO_CALL = "no_call"
@@ -24,6 +26,7 @@ SPELLING = "spelling"
 UPDATES = (CALL_CHANGED, CLASS_CHANGED, CLASS_MISSING)
 CHECKS = (NOT_ACTIVE, NOT_FOUND, NAME_DIFFERS, EXPIRING, SHARED_CALL)
 TIDY = (SPELLING,)
+NAMES = (NAME_SPELLING,)
 
 
 def roster_class(text):
@@ -77,13 +80,32 @@ def _last_name_parts(text):
     return {norm(w) for w in words if norm(w) and norm(w) not in SUFFIXES}
 
 
+def _fcc_last(lic):
+    return lic.last or lic.entity_name.split(",")[0]
+
+
 def _name_matches(member, lic):
-    """Same last name (ignores Jr./Sr., and either half of a hyphenated name)."""
+    """Same last name (ignores spaces, Jr./Sr., either half of a hyphenated name)."""
     mine = _last_name_parts(member.last)
     if not mine:
         return False
+    if norm(member.last) == norm(_fcc_last(lic)):
+        return True
     fcc = _last_name_parts(lic.last) | _last_name_parts(lic.entity_name.split(",")[0])
     return bool(mine & fcc)
+
+
+def _name_close(member, lic):
+    """Last names one or two letters apart ("Mathews" / "Matthews")."""
+    a, b = norm(member.last), norm(_fcc_last(lic))
+    return bool(a and b) and difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
+
+
+def _first_matches(member, lic):
+    a, b = norm(member.first), norm(lic.first)
+    if not a or not b:
+        return True
+    return a.startswith(b) or b.startswith(a) or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
 
 
 def pick_license(member, index, state_frn=""):
@@ -99,7 +121,7 @@ def pick_license(member, index, state_frn=""):
         if not held:
             continue
         lic = max(held, key=lambda l: l.sort_key())
-        score = (_name_matches(member, lic), frn == state_frn, lic.active, iso_date(lic.grant_date))
+        score = (_name_matches(member, lic) or _name_close(member, lic), frn == state_frn, lic.active, iso_date(lic.grant_date))
         if best_score is None or score > best_score:
             best, best_score = lic, score
     if best is None:
@@ -139,11 +161,17 @@ def check(members, index, state=None, today=None, expiring_days=90):
         if lic is None:
             r.findings.append(Finding(NOT_FOUND, m, old=m.call))
             continue
+        fcc_name = (" ".join(p for p in (lic.first, lic.last) if p) or lic.entity_name).title()
         if not _name_matches(m, lic):
-            # Most likely the call was reissued to someone else, or the roster
-            # spells the name differently. Either way, change nothing.
-            fcc_name = " ".join(p for p in (lic.first, lic.last) if p) or lic.entity_name
-            r.findings.append(Finding(NAME_DIFFERS, m, old=m.name, new=fcc_name.title(), license=lic))
+            if not _name_close(m, lic):
+                # Most likely the call was reissued to someone else. Change nothing.
+                r.findings.append(Finding(NAME_DIFFERS, m, old=m.name, new=fcc_name, license=lic))
+                r.license = None
+                continue
+            r.findings.append(Finding(NAME_SPELLING, m, old=m.last, new=_fcc_last(lic).title(), license=lic))
+        if len(calls_seen.get(m.call, [])) > 1 and lic.call == m.call and not _first_matches(m, lic):
+            # Two members listed under one call; this license is the other one's.
+            r.license = None
             continue
         if not lic.active:
             r.findings.append(
@@ -174,7 +202,7 @@ def new_state(results, today=None):
     out = {}
     for r in results:
         lic = r.license
-        if lic is None or not lic.frn or any(f.kind == NAME_DIFFERS for f in r.findings):
+        if lic is None or not lic.frn:
             continue
         out[r.member.key] = {
             "name": r.member.name,
