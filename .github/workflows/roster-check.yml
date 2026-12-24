@@ -89,11 +89,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python - <<'EOF'
-          import json, os
-          s = json.load(open("out/summary.json"))
-          open(os.environ["GITHUB_ENV"], "a").write(f"FINDINGS={s['updates'] + s['checks']}\n")
-          EOF
+          FINDINGS=$(python -c 'import json; s = json.load(open("out/summary.json")); print(s["updates"] + s["checks"])')
           gh label create roster-check --color 1d76db --description "Weekly FCC roster check" --force >/dev/null
           number=$(gh issue list --label roster-check --state open --json number --jq '.[0].number // empty')
           # Only the finding lines decide whether anything is new.
