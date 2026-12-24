@@ -60,7 +60,11 @@ LICENSES = [
     dict(usi="12", call="K3XYZ", first="No", last="Body", frn="0000000012", cls="T"),
 ]
 
-STATE = {"dorsey|ann": {"frn": "0000000005", "call": "KC3OLD"}}
+STATE = {
+    "dorsey|ann": {"frn": "0000000005", "call": "KC3OLD"},
+    # Saved by an earlier version that read Harold's license as Ginger's.
+    "poland|ginger": {"frn": "0000000009", "call": "KB3OQH"},
+}
 
 
 def run():
@@ -252,6 +256,9 @@ class CliTest(unittest.TestCase):
             self.assertEqual(summary, {"members": 14, "updates": 6, "checks": 7})
             saved = json.load(open(state_path))["members"]
             self.assertEqual(saved["dorsey|ann"]["call"], "AD3NEW")
+            # Ginger is listed under Harold's call: she must not keep his FRN.
+            self.assertNotIn("poland|ginger", saved)
+            self.assertIn("poland|harold", saved)
             self.assertTrue(os.path.exists(os.path.join(out, "roster.html")))
 
 

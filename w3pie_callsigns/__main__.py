@@ -95,7 +95,10 @@ def main(argv=None):
     if args.state and args.write_state:
         saved = load_state(args.state)
         saved.update(compare.new_state(results))
-        keys = {m.key for m in members}
+        # Forget members who are on the roster but matched no license this
+        # time (not found, call now someone else's, or another member's call),
+        # so a wrong FRN is never carried forward.
+        keys = {r.member.key for r in results if r.license is not None}
         saved = {k: v for k, v in sorted(saved.items()) if k in keys}
         os.makedirs(os.path.dirname(args.state) or ".", exist_ok=True)
         with open(args.state, "w", encoding="utf-8") as f:
