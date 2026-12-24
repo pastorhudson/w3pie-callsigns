@@ -171,6 +171,30 @@ final class Results {
 	}
 
 	/**
+	 * Links to the updated roster CSV that each check saves next to the
+	 * results file: a page to view it on GitHub and a direct download.
+	 *
+	 * @param string $results_url Results file address.
+	 * @return array Keys view and download; empty when the results file isn't findings.json.
+	 */
+	public static function roster_csv_links( $results_url = null ) {
+		$url = null === $results_url ? self::url() : (string) $results_url;
+		if ( ! preg_match( '#^(https://.+/)findings\.json$#', $url, $m ) ) {
+			return array();
+		}
+		$download = $m[1] . 'roster.csv';
+		$view     = $download;
+		// raw.githubusercontent.com/OWNER/REPO/BRANCH/path -> github.com/OWNER/REPO/blob/BRANCH/path
+		if ( preg_match( '#^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)$#', $download, $g ) ) {
+			$view = 'https://github.com/' . $g[1] . '/' . $g[2] . '/blob/' . $g[3] . '/' . $g[4];
+		}
+		return array(
+			'view'     => $view,
+			'download' => $download,
+		);
+	}
+
+	/**
 	 * The stored results, or an empty array before the first fetch.
 	 *
 	 * @return array
@@ -223,7 +247,7 @@ final class Results {
 		);
 		// Rewrite the report page only when the results changed, so each
 		// twice-daily fetch doesn't add a page revision.
-		if ( $changed || ! Report_Page::exists() || Report_Page::needs_rename() ) {
+		if ( $changed || ! Report_Page::exists() || Report_Page::needs_rename() || Report_Page::outdated() ) {
 			Report_Page::refresh( $results );
 		}
 		return true;

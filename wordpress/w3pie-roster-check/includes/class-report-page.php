@@ -20,6 +20,9 @@ final class Report_Page {
 	/** "AA" sorts the page first in the Pages list. */
 	const TITLE = 'AA Roster Changes';
 
+	/** Bump when the page's layout changes, so pages written before are redrawn. */
+	const LAYOUT = 2;
+
 	/** The title used before; a page still called this is renamed. */
 	const OLD_TITLE = 'Roster Changes';
 
@@ -36,9 +39,10 @@ final class Report_Page {
 	 *
 	 * @param array  $results   Clean results.
 	 * @param string $admin_url Address of the Tools screen, for the apply link.
+	 * @param array  $csv       Links to the updated roster CSV (view, download).
 	 * @return string
 	 */
-	public static function render( $results, $admin_url = '' ) {
+	public static function render( $results, $admin_url = '', $csv = array() ) {
 		$h   = static function ( $s ) {
 			return htmlspecialchars( (string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		};
@@ -85,6 +89,9 @@ final class Report_Page {
 			if ( ! empty( $results['not_checked'] ) ) {
 				$out[] = '<p>Not checked (no call sign on the roster): ' . $h( implode( ', ', $results['not_checked'] ) ) . '.</p>';
 			}
+			if ( ! empty( $csv['view'] ) && ! empty( $csv['download'] ) ) {
+				$out[] = '<p>The whole roster with these changes applied: <a href="' . $h( $csv['view'] ) . '" target="_blank" rel="noopener">view roster.csv on GitHub</a> or <a href="' . $h( $csv['download'] ) . '">download it</a>.</p>';
+			}
 			if ( ! empty( $results['edits'] ) && '' !== $admin_url ) {
 				$out[] = '<p><a href="' . $h( $admin_url ) . '">Review and apply these changes to the roster page</a> (Tools &gt; Roster Check).</p>';
 			}
@@ -111,6 +118,15 @@ final class Report_Page {
 	public static function needs_rename() {
 		$post = self::exists() ? get_post( (int) get_option( self::OPTION, 0 ) ) : null;
 		return $post && self::OLD_TITLE === $post->post_title;
+	}
+
+	/**
+	 * Was the page written by an older layout of this plugin?
+	 *
+	 * @return bool
+	 */
+	public static function outdated() {
+		return (int) get_option( self::OPTION . '_layout', 1 ) < self::LAYOUT;
 	}
 
 	/**
@@ -153,7 +169,7 @@ final class Report_Page {
 		$update = array(
 			'ID'           => $id,
 			'post_status'  => 'private',
-			'post_content' => self::render( $results, admin_url( 'tools.php?page=w3pie-roster-check' ) ),
+			'post_content' => self::render( $results, admin_url( 'tools.php?page=w3pie-roster-check' ), Results::roster_csv_links() ),
 		);
 		// Rename a page that still has the old title. A title someone chose
 		// themselves is left alone.
@@ -162,6 +178,7 @@ final class Report_Page {
 			$update['post_title'] = self::TITLE;
 		}
 		wp_update_post( $update );
+		update_option( self::OPTION . '_layout', self::LAYOUT, false );
 		do_action( 'litespeed_purge_post', $id );
 	}
 }

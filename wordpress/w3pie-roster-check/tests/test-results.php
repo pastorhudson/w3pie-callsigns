@@ -82,7 +82,9 @@ return array(
 		T::same( 'private', $page->post_status, 'private page' );
 		T::same( 'AA Roster Changes', $page->post_title, 'title' );
 		T::ok( false !== strpos( $page->post_content, 'W5RTM → NI3N' ), 'content written' );
+		T::ok( false !== strpos( $page->post_content, 'data/roster.csv' ), 'roster csv linked on the report page' );
 		$writes = count( $GLOBALS['wp_test']['actions'] );
+		T::same( Report_Page::LAYOUT, get_option( Report_Page::OPTION . '_layout' ), 'layout stored' );
 		// Someone publishes it by mistake; the same results come again: no rewrite.
 		$page->post_status = 'publish';
 		Results::fetch();
@@ -112,6 +114,16 @@ return array(
 		Results::fetch();
 		T::same( 'Club roster report', get_post( $id )->post_title, 'chosen title kept' );
 	},
+	'redraws a page from an older layout' => function () {
+		wp_test_reset();
+		$GLOBALS['wp_test']['response'] = array( 'code' => 200, 'body' => json_encode( w3pie_test_doc() ), 'headers' => array() );
+		Results::fetch();
+		$id = get_option( Report_Page::OPTION );
+		get_post( $id )->post_content = 'old layout';
+		update_option( Report_Page::OPTION . '_layout', 1 );
+		Results::fetch();
+		T::ok( false !== strpos( get_post( $id )->post_content, 'data/roster.csv' ), 'redrawn with the same results' );
+	},
 	'fetch failures are remembered' => function () {
 		wp_test_reset();
 		$GLOBALS['wp_test']['response'] = array( 'code' => 404, 'body' => '', 'headers' => array() );
@@ -120,6 +132,21 @@ return array(
 		$GLOBALS['wp_test']['response'] = array( 'code' => 200, 'body' => '{"hello":1}', 'headers' => array() );
 		T::ok( is_wp_error( Results::fetch() ), 'not a results file' );
 		T::same( array(), Results::stored(), 'nothing stored' );
+	},
+	'roster csv links' => function () {
+		T::same(
+			array(
+				'view'     => 'https://github.com/pastorhudson/w3pie-callsigns/blob/main/data/roster.csv',
+				'download' => 'https://raw.githubusercontent.com/pastorhudson/w3pie-callsigns/main/data/roster.csv',
+			),
+			Results::roster_csv_links( Results::DEFAULT_URL ),
+			'default'
+		);
+		T::same( array( 'view' => 'https://example.test/r/roster.csv', 'download' => 'https://example.test/r/roster.csv' ), Results::roster_csv_links( 'https://example.test/r/findings.json' ), 'other host' );
+		T::same( array(), Results::roster_csv_links( 'https://example.test/other.json' ), 'not findings.json' );
+		$html = Report_Page::render( Results::parse( w3pie_test_doc() ), '', Results::roster_csv_links( Results::DEFAULT_URL ) );
+		T::ok( false !== strpos( $html, 'blob/main/data/roster.csv" target="_blank" rel="noopener">view roster.csv on GitHub</a> or <a href="https://raw.githubusercontent.com/pastorhudson/w3pie-callsigns/main/data/roster.csv">download it</a>' ), 'links on the page' );
+		T::ok( false === strpos( Report_Page::render( Results::parse( w3pie_test_doc() ) ), 'roster.csv' ), 'no links when none given' );
 	},
 	'only https results urls' => function () {
 		wp_test_reset();
