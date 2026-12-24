@@ -19,10 +19,20 @@ Nothing on w3pie.org is changed. The results come back two ways:
 
 1. **An issue in this repository** labeled `roster-check`, listing every change
    with a link to the FCC license page. When a later week finds something new,
-   the issue is updated and gets a comment, so GitHub emails you. When a week
-   finds nothing to change, the issue is closed.
+   the issue is updated and gets a comment listing just the new items. When a
+   week finds nothing to change, the issue is closed.
 2. **The updated roster** as `roster.csv` and `roster.html` (a table to paste
    into the roster page) in the run's `roster-check` download on the Actions tab.
+
+## Getting an email when something new turns up
+
+Anyone with a GitHub account (the webmaster, for example) can get these by
+email: open this repository, choose **Watch → Custom**, tick **Issues**, and
+press **Apply**. GitHub then emails them when the check opens the issue and
+each time it comments with new items. Editing the issue's list doesn't send
+email, which is why new items always come as a comment. Weeks with nothing new
+send nothing. Make sure **Email** is on under GitHub's Settings →
+Notifications → Watching.
 
 ## The W3PIE Roster Check plugin (on w3pie.org)
 
