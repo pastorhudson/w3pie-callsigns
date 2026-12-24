@@ -76,9 +76,18 @@ jobs:
           cat out/report.md >> "$GITHUB_STEP_SUMMARY"
           # Also show the report on the pull request's checks.
           python - <<'EOF'
-          text = open("out/report.md", encoding="utf-8").read()
-          text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
-          print(f"::notice title=Roster check::{text}")
+          # GitHub cuts a note at 4,096 characters, so send it in parts.
+          lines = open("out/report.md", encoding="utf-8").read().splitlines()
+          parts, part = [], ""
+          for line in lines:
+              if part and len(part) + len(line) > 3500:
+                  parts.append(part)
+                  part = ""
+              part += line + "\n"
+          parts.append(part)
+          for n, part in enumerate(parts[:9], start=1):
+              text = part.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::notice title=Roster check ({n} of {len(parts)})::{text}")
           EOF
 
       - name: Keep the updated roster
@@ -116,9 +125,24 @@ jobs:
           if [ "$FINDINGS" -gt 0 ]; then
             if [ -z "$number" ]; then
               gh issue create --label roster-check --title "Roster check: changes found" --body "$body"
-            elif ! gh issue view "$number" --json body --jq .body | grep -q "fingerprint: $fingerprint"; then
-              gh issue edit "$number" --body "$body"
-              gh issue comment "$number" --body "This week's FCC check found something new. The list above is up to date."
+            else
+              gh issue view "$number" --json body --jq .body > old-body.md
+              if ! grep -q "fingerprint: $fingerprint" old-body.md; then
+                gh issue edit "$number" --body "$body"
+                # Comment only with findings that weren't listed before. GitHub
+                # emails a comment to everyone watching the repository's issues,
+                # but not an edit, so the comment is what reaches the webmaster.
+                grep -E '^- ' out/report.md | sort -u > new-lines.txt
+                tr -d '\r' < old-body.md | grep -E '^- ' | sort -u > old-lines.txt
+                added=$(comm -23 new-lines.txt old-lines.txt)
+                if [ -n "$added" ]; then
+                  gh issue comment "$number" --body "This week's FCC check found something new:
+
+          $added
+
+          The full list and the updated roster are in the issue above."
+                fi
+              fi
             fi
           elif [ -n "$number" ]; then
             gh issue close "$number" --comment "This week's FCC check found nothing to change."
