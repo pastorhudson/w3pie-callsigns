@@ -76,9 +76,18 @@ jobs:
           cat out/report.md >> "$GITHUB_STEP_SUMMARY"
           # Also show the report on the pull request's checks.
           python - <<'EOF'
-          text = open("out/report.md", encoding="utf-8").read()
-          text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
-          print(f"::notice title=Roster check::{text}")
+          # GitHub cuts a note at 4,096 characters, so send it in parts.
+          lines = open("out/report.md", encoding="utf-8").read().splitlines()
+          parts, part = [], ""
+          for line in lines:
+              if part and len(part) + len(line) > 3500:
+                  parts.append(part)
+                  part = ""
+              part += line + "\n"
+          parts.append(part)
+          for n, part in enumerate(parts[:9], start=1):
+              text = part.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::notice title=Roster check ({n} of {len(parts)})::{text}")
           EOF
 
       - name: Keep the updated roster
