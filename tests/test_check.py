@@ -329,11 +329,15 @@ class FindingsJsonTest(unittest.TestCase):
         self.assertEqual(texts["Carl Fry: KC3NONE isn't in the FCC amateur license data"]["fcc_url"], "")
         self.assertEqual(doc["not_checked"], ["Cathy Hart"])
         edits = {(e["last"], e["column"]): e for e in doc["edits"]}
-        self.assertEqual(edits[("Barchiesi", "Call")], {"row": 3, "last": "Barchiesi", "first": "Stephen",
+        self.assertEqual(edits[("Barchiesi", "Call")], {"group": "call", "row": 3, "last": "Barchiesi", "first": "Stephen",
                                                          "column": "Call", "from": "KB3IVK", "to": "W3SB"})
         self.assertEqual((edits[("Ives", "Category")]["from"], edits[("Ives", "Category")]["to"]),
                          ("Technitian", "Technician"))
         self.assertEqual(edits[("Ross", "GMRS")]["to"], "WRNEW99")
+        self.assertEqual(edits[("Ross", "GMRS")]["group"], "gmrs")
+        self.assertEqual(edits[("Ives", "Category")]["group"], "spelling")
+        self.assertEqual(edits[("Barchiesi", "Category")]["group"], "class")
+        self.assertEqual(edits[("Ross", "Category")]["group"], "class")
         self.assertEqual(edits[("Ross", "Category")]["from"], "")
         # A call now held by someone else is never an edit.
         self.assertNotIn(("Gage", "Call"), edits)

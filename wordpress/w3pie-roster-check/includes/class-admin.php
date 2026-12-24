@@ -260,7 +260,8 @@ final class Admin {
 		wp_nonce_field( 'w3pie_roster_check_apply' );
 		echo '<input type="hidden" name="action" value="w3pie_roster_check_apply">';
 		echo '<input type="hidden" name="generated" value="' . esc_attr( isset( $results['generated'] ) ? $results['generated'] : '' ) . '">';
-		echo '<table class="widefat striped"><thead><tr><th style="width:2em"></th><th>' . esc_html__( 'Member', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Column', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Now', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Change to', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Status', 'w3pie-roster-check' ) . '</th></tr></thead><tbody>';
+		self::render_tick_tools( $edits, $preview['results'], $can );
+		echo '<table class="widefat striped" id="w3pie-roster-edits"><thead><tr><th style="width:2em"></th><th>' . esc_html__( 'Change', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Member', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Column', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Now', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Change to', 'w3pie-roster-check' ) . '</th><th>' . esc_html__( 'Status', 'w3pie-roster-check' ) . '</th></tr></thead><tbody>';
 		$ready = 0;
 		foreach ( $edits as $n => $e ) {
 			$r  = $preview['results'][ $n ];
@@ -268,9 +269,10 @@ final class Admin {
 			$ready += $ok ? 1 : 0;
 			echo '<tr><td>';
 			if ( $ok && $can ) {
-				echo '<input type="checkbox" name="edits[]" value="' . esc_attr( $n ) . '" checked aria-label="' . esc_attr( trim( $e['first'] . ' ' . $e['last'] ) . ' ' . $e['column'] ) . '">';
+				echo '<input type="checkbox" name="edits[]" value="' . esc_attr( $n ) . '" data-group="' . esc_attr( $e['group'] ) . '" checked aria-label="' . esc_attr( trim( $e['first'] . ' ' . $e['last'] ) . ' ' . $e['column'] ) . '">';
 			}
-			echo '</td><td>' . esc_html( trim( $e['first'] . ' ' . $e['last'] ) ) . '</td>';
+			echo '</td><td>' . esc_html( isset( Results::GROUPS[ $e['group'] ] ) ? Results::GROUPS[ $e['group'] ] : '' ) . '</td>';
+			echo '<td>' . esc_html( trim( $e['first'] . ' ' . $e['last'] ) ) . '</td>';
 			echo '<td>' . esc_html( $e['column'] ) . '</td>';
 			echo '<td>' . ( '' === $e['from'] ? '<em>' . esc_html__( 'empty', 'w3pie-roster-check' ) . '</em>' : esc_html( $e['from'] ) ) . '</td>';
 			echo '<td>' . esc_html( $e['to'] ) . '</td>';
@@ -291,6 +293,76 @@ final class Admin {
 			echo '</p>';
 		}
 		echo '</form>';
+	}
+
+	/**
+	 * Buttons to tick or untick every change, and a box for each kind of
+	 * change (new call signs, class changes, GMRS) that ticks or unticks all
+	 * of that kind.
+	 *
+	 * @param array $edits   Edits.
+	 * @param array $results Preview results, by edit.
+	 * @param bool  $can     Can the user edit the roster page.
+	 */
+	private static function render_tick_tools( $edits, $results, $can ) {
+		$counts = array();
+		foreach ( $edits as $n => $e ) {
+			if ( 'applied' === $results[ $n ]['status'] ) {
+				$counts[ $e['group'] ] = isset( $counts[ $e['group'] ] ) ? $counts[ $e['group'] ] + 1 : 1;
+			}
+		}
+		if ( ! $can || ! $counts ) {
+			return;
+		}
+		echo '<p class="w3pie-tick-tools">';
+		echo '<button type="button" class="button" data-tick="all">' . esc_html__( 'Tick all', 'w3pie-roster-check' ) . '</button> ';
+		echo '<button type="button" class="button" data-tick="none">' . esc_html__( 'Untick all', 'w3pie-roster-check' ) . '</button>';
+		echo '<span class="w3pie-tick-count" aria-live="polite" style="margin-left:1em"></span><br>';
+		foreach ( Results::GROUPS as $group => $label ) {
+			if ( isset( $counts[ $group ] ) ) {
+				echo '<label style="margin-right:1.5em;display:inline-block;margin-top:.5em"><input type="checkbox" data-tick-group="' . esc_attr( $group ) . '" checked> ' . esc_html( $label . ' (' . $counts[ $group ] . ')' ) . '</label>';
+			}
+		}
+		echo '</p>';
+		?>
+<script>
+document.addEventListener( 'DOMContentLoaded', function () {
+	var table = document.getElementById( 'w3pie-roster-edits' );
+	if ( ! table ) { return; }
+	var boxes  = Array.prototype.slice.call( table.querySelectorAll( 'input[name="edits[]"]' ) );
+	var groups = Array.prototype.slice.call( document.querySelectorAll( '.w3pie-tick-tools [data-tick-group]' ) );
+	var count  = document.querySelector( '.w3pie-tick-count' );
+	function inGroup( g ) {
+		return boxes.filter( function ( b ) { return b.getAttribute( 'data-group' ) === g; } );
+	}
+	// Show each kind's box as ticked, unticked or partly ticked, and the total.
+	function show() {
+		groups.forEach( function ( box ) {
+			var members = inGroup( box.getAttribute( 'data-tick-group' ) );
+			var on = members.filter( function ( b ) { return b.checked; } ).length;
+			box.checked = on > 0 && on === members.length;
+			box.indeterminate = on > 0 && on < members.length;
+		} );
+		count.textContent = boxes.filter( function ( b ) { return b.checked; } ).length + ' of ' + boxes.length + ' ticked';
+	}
+	document.querySelectorAll( '.w3pie-tick-tools [data-tick]' ).forEach( function ( button ) {
+		button.addEventListener( 'click', function () {
+			var on = 'all' === button.getAttribute( 'data-tick' );
+			boxes.forEach( function ( b ) { b.checked = on; } );
+			show();
+		} );
+	} );
+	groups.forEach( function ( box ) {
+		box.addEventListener( 'change', function () {
+			inGroup( box.getAttribute( 'data-tick-group' ) ).forEach( function ( b ) { b.checked = box.checked; } );
+			show();
+		} );
+	} );
+	boxes.forEach( function ( b ) { b.addEventListener( 'change', show ); } );
+	show();
+} );
+</script>
+		<?php
 	}
 
 	/**

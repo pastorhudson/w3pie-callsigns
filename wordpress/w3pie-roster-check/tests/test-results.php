@@ -33,6 +33,20 @@ return array(
 		T::same( null, Results::parse( array( 'version' => 2 ) ), 'wrong version' );
 		T::same( null, Results::parse( 'x' ), 'not an array' );
 	},
+	'edit kinds, with a fallback for older files' => function () {
+		$doc            = w3pie_test_doc();
+		$doc['edits']   = array(
+			array( 'group' => 'gmrs', 'last' => 'A', 'column' => 'GMRS', 'from' => '', 'to' => 'WR1' ),
+			array( 'last' => 'B', 'column' => 'Call', 'from' => 'K3X', 'to' => 'W3X' ),
+			array( 'last' => 'C', 'column' => 'Category', 'from' => 'Technitian', 'to' => 'Technician' ),
+			array( 'last' => 'D', 'column' => 'Category', 'from' => 'Technician', 'to' => 'General' ),
+			array( 'last' => 'E', 'column' => 'Category', 'from' => '', 'to' => 'Extra' ),
+			array( 'last' => 'F', 'column' => 'GMRS', 'from' => 'WR2', 'to' => 'WR3' ),
+			array( 'group' => 'bogus', 'last' => 'G', 'column' => 'Call', 'from' => 'K3Y', 'to' => 'K3Z' ),
+		);
+		$r = Results::parse( $doc );
+		T::same( array( 'gmrs', 'call', 'spelling', 'class', 'class', 'gmrs', 'call' ), array_column( $r['edits'], 'group' ), 'groups' );
+	},
 	'marks new items' => function () {
 		$old           = Results::parse( w3pie_test_doc() );
 		$first         = Results::mark_new( $old, array() );

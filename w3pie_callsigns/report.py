@@ -165,7 +165,8 @@ def item(f):
 
 
 def edits(results, headings):
-    """Cell changes for the roster page: row, member name, column, from, to."""
+    """Cell changes for the roster page: group (call, class, spelling or gmrs),
+    row, member name, column, from, to."""
     out = []
     for r, row in zip(results, updated_rows(results, headings)):
         m = r.member
@@ -174,7 +175,16 @@ def edits(results, headings):
                 continue
             old = m.columns.get(heading, "")
             if new != old:
+                if heading == m.call_col:
+                    group = "call"
+                elif heading == m.gmrs_col:
+                    group = "gmrs"
+                elif any(f.kind in (c.CLASS_CHANGED, c.CLASS_MISSING) for f in r.findings):
+                    group = "class"
+                else:
+                    group = "spelling"
                 out.append({
+                    "group": group,
                     "row": m.row,
                     "last": m.last,
                     "first": m.first,
