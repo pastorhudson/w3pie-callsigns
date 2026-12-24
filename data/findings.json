@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "generated": "2026-12-24T16:01:26Z",
+  "generated": "2026-12-24T16:16:08Z",
   "fcc_data_date": "2026-12-20",
   "gmrs_data_date": "2026-12-20",
   "roster_source": "https://w3pie.org/index.php/membership-roster/",
   "counts": {
     "members": 116,
-    "updates": 25,
+    "updates": 24,
     "checks": 7
   },
   "items": [
@@ -105,14 +105,6 @@
       "name": "Bill Mathews",
       "text": "Bill Mathews (KD3DBL): roster has no GMRS call; FCC shows WSMN276",
       "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=5288371"
-    },
-    {
-      "section": "update",
-      "kind": "call_changed",
-      "row": 59,
-      "name": "Richard McKinney",
-      "text": "Richard McKinney: new call sign W5RTM → NI3N",
-      "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=5274451"
     },
     {
       "section": "update",
@@ -327,6 +319,7 @@
     "L Wayne Cable",
     "Cathy Hart"
   ],
+  "silent_keys": [],
   "edits": [
     {
       "group": "gmrs",
@@ -453,15 +446,6 @@
       "column": "Category",
       "from": "Technitian",
       "to": "Technician"
-    },
-    {
-      "group": "call",
-      "row": 59,
-      "last": "McKinney",
-      "first": "Richard",
-      "column": "Call",
-      "from": "W5RTM",
-      "to": "NI3N"
     },
     {
       "group": "gmrs",
