@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "generated": "2026-12-24T19:19:07Z",
-  "fcc_data_date": "2026-12-20",
-  "gmrs_data_date": "2026-12-20",
+  "generated": "2026-12-28T23:40:44Z",
+  "fcc_data_date": "2026-12-27",
+  "gmrs_data_date": "2026-12-27",
   "roster_source": "https://w3pie.org/index.php/membership-roster/",
   "counts": {
     "members": 116,
@@ -65,46 +65,6 @@
       "name": "David Tomasic",
       "text": "David Tomasic: N0DVT expires 2027-02-24",
       "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=3893773"
-    },
-    {
-      "section": "names",
-      "kind": "name_spelling",
-      "row": 8,
-      "name": "Elizabeth Breckinridge",
-      "text": "Elizabeth Breckinridge (KE8VEQ): the FCC spells the last name Breckenridge",
-      "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=4625399"
-    },
-    {
-      "section": "names",
-      "kind": "name_spelling",
-      "row": 14,
-      "name": "Reid Connor",
-      "text": "Reid Connor (KB3SVS): the FCC spells the last name Conner",
-      "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=3099368"
-    },
-    {
-      "section": "names",
-      "kind": "name_spelling",
-      "row": 49,
-      "name": "Wes Linder",
-      "text": "Wes Linder (KC3RFO): the FCC spells the last name Lindner",
-      "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=4389327"
-    },
-    {
-      "section": "names",
-      "kind": "name_spelling",
-      "row": 56,
-      "name": "Bill Mathews",
-      "text": "Bill Mathews (KD3DBL): the FCC spells the last name Matthews",
-      "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=5292493"
-    },
-    {
-      "section": "names",
-      "kind": "name_spelling",
-      "row": 66,
-      "name": "Joe Pavelchik",
-      "text": "Joe Pavelchik (KC3ZEY): the FCC spells the last name Pavelcik",
-      "fcc_url": "https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey=4959671"
     }
   ],
   "not_checked": [
@@ -112,51 +72,5 @@
     "Cathy Hart"
   ],
   "silent_keys": [],
-  "edits": [
-    {
-      "group": "name",
-      "row": 8,
-      "last": "Breckinridge",
-      "first": "Elizabeth",
-      "column": "Last",
-      "from": "Breckinridge",
-      "to": "Breckenridge"
-    },
-    {
-      "group": "name",
-      "row": 14,
-      "last": "Connor",
-      "first": "Reid",
-      "column": "Last",
-      "from": "Connor",
-      "to": "Conner"
-    },
-    {
-      "group": "name",
-      "row": 49,
-      "last": "Linder",
-      "first": "Wes",
-      "column": "Last",
-      "from": "Linder",
-      "to": "Lindner"
-    },
-    {
-      "group": "name",
-      "row": 56,
-      "last": "Mathews",
-      "first": "Bill",
-      "column": "Last",
-      "from": "Mathews",
-      "to": "Matthews"
-    },
-    {
-      "group": "name",
-      "row": 66,
-      "last": "Pavelchik",
-      "first": "Joe",
-      "column": "Last",
-      "from": "Pavelchik",
-      "to": "Pavelcik"
-    }
-  ]
+  "edits": []
 }
