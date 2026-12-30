@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "members": {
     "aesoph|michael": {
       "name": "Michael Aesoph",
@@ -8,7 +8,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2036-02-19",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "alviar|tony": {
       "name": "Tony Alviar",
@@ -17,7 +17,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-02-06",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRWQ734",
       "gmrs_expires": "2033-03-18"
     },
@@ -28,7 +28,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2030-09-21",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WREZ995",
       "gmrs_expires": "2030-01-14"
     },
@@ -39,7 +39,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2032-12-04",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "billetz|stephen": {
       "name": "Stephen Billetz",
@@ -48,7 +48,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2032-03-31",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "boyd|harrison": {
       "name": "Harrison Boyd",
@@ -57,7 +57,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2035-05-09",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "boyd|harry": {
       "name": "Harry Boyd",
@@ -66,7 +66,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2035-05-08",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "breckenridge|elizabeth": {
       "name": "Elizabeth Breckenridge",
@@ -75,7 +75,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2032-06-22",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "burkholder|stephen": {
       "name": "Stephen Burkholder",
@@ -84,7 +84,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2029-05-04",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRAY256",
       "gmrs_expires": "2028-04-10"
     },
@@ -95,7 +95,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2028-03-19",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "chuprinko|joyce": {
       "name": "Joyce Chuprinko",
@@ -104,7 +104,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2033-04-11",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "colvin|william": {
       "name": "William Colvin",
@@ -113,7 +113,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2026-11-14",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "conner|reid": {
       "name": "Reid Conner",
@@ -122,7 +122,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2029-05-22",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "degusipe|ronald": {
       "name": "Ronald DeGusipe",
@@ -131,7 +131,7 @@
       "class": "Advanced",
       "status": "Active",
       "expires": "2034-05-31",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "depasquale|severino": {
       "name": "Severino DePasquale",
@@ -140,7 +140,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2028-03-19",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "derryberry|donald": {
       "name": "Donald Derryberry",
@@ -149,7 +149,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2026-11-22",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "derryberry|phoebe": {
       "name": "Phoebe Derryberry",
@@ -158,7 +158,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2029-01-20",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "derryberry|roy": {
       "name": "Roy Derryberry",
@@ -167,7 +167,7 @@
       "class": "Advanced",
       "status": "Active",
       "expires": "2029-01-20",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "dice|crystal": {
       "name": "Crystal Dice",
@@ -176,7 +176,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2035-02-06",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "ealy|joseph": {
       "name": "Joseph Ealy",
@@ -185,7 +185,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-01-14",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "edmond|ed": {
       "name": "Ed Edmond",
@@ -194,7 +194,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2036-07-25",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "franks|david": {
       "name": "David Franks",
@@ -203,7 +203,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-05-18",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "french|charles": {
       "name": "Charles French",
@@ -212,7 +212,7 @@
       "class": "Advanced",
       "status": "Active",
       "expires": "2028-01-07",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "frum|christopher": {
       "name": "Christopher Frum",
@@ -221,7 +221,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2035-02-06",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSGP653",
       "gmrs_expires": "2035-01-09"
     },
@@ -232,7 +232,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-07-31",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "gemas|douglas": {
       "name": "Douglas Gemas",
@@ -241,7 +241,7 @@
       "class": "Advanced",
       "status": "Active",
       "expires": "2036-07-31",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "gillard|mike": {
       "name": "Mike Gillard",
@@ -250,7 +250,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2027-06-10",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "gillott|howard": {
       "name": "Howard Gillott",
@@ -259,7 +259,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2033-01-04",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRZI989",
       "gmrs_expires": "2033-11-07"
     },
@@ -270,7 +270,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2035-01-17",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRZI989",
       "gmrs_expires": "2033-11-07"
     },
@@ -281,7 +281,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2033-10-17",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "gottfreid|ray": {
       "name": "Ray Gottfreid",
@@ -290,7 +290,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2027-10-10",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "green|james": {
       "name": "James Green",
@@ -299,7 +299,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2031-03-04",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRKS472",
       "gmrs_expires": "2031-02-06"
     },
@@ -310,7 +310,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2033-02-09",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSFF557",
       "gmrs_expires": "2034-10-16"
     },
@@ -321,7 +321,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2028-03-02",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "hawks|robert": {
       "name": "Robert Hawks",
@@ -330,7 +330,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2034-09-14",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSFA985",
       "gmrs_expires": "2034-10-12"
     },
@@ -341,7 +341,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2036-05-17",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WPUN248",
       "gmrs_expires": "2032-03-30"
     },
@@ -352,7 +352,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2032-02-11",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "hudson|ron": {
       "name": "Ron Hudson",
@@ -361,7 +361,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2034-03-05",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSBP712",
       "gmrs_expires": "2034-03-05"
     },
@@ -372,7 +372,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2032-04-23",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "jones|keith": {
       "name": "Keith Jones",
@@ -381,7 +381,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2032-09-19",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSMV477",
       "gmrs_expires": "2036-05-14"
     },
@@ -392,7 +392,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-04-02",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "kernohan|adam": {
       "name": "Adam Kernohan",
@@ -401,7 +401,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2029-10-03",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSLD683",
       "gmrs_expires": "2036-01-14"
     },
@@ -412,7 +412,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2028-10-16",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "kosco|mike": {
       "name": "Mike Kosco",
@@ -421,7 +421,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2030-10-30",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "lambo|angie": {
       "name": "Angie Lambo",
@@ -430,7 +430,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2034-02-19",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSLC872",
       "gmrs_expires": "2036-01-13"
     },
@@ -441,7 +441,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-07-20",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "lindner|wes": {
       "name": "Wes Lindner",
@@ -450,7 +450,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2031-02-16",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "markinack|john": {
       "name": "John Markinack",
@@ -459,7 +459,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2033-09-30",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSLM857",
       "gmrs_expires": "2036-02-04"
     },
@@ -470,7 +470,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2028-03-18",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "martin|dawn": {
       "name": "Dawn Martin",
@@ -479,7 +479,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2031-09-13",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "martin|fred": {
       "name": "Fred Martin",
@@ -488,7 +488,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2031-09-13",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "martin|jeff": {
       "name": "Jeff Martin",
@@ -497,7 +497,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-02-28",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "martin|tina": {
       "name": "Tina Martin",
@@ -506,7 +506,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2032-12-08",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "matthews|bill": {
       "name": "Bill Matthews",
@@ -515,7 +515,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2036-04-22",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSMN276",
       "gmrs_expires": "2036-04-21"
     },
@@ -526,7 +526,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-08-19",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "mcdermott|thomas": {
       "name": "Thomas McDermott",
@@ -535,7 +535,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2027-03-24",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "mckinney|richard": {
       "name": "Richard McKinney",
@@ -544,7 +544,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2036-03-24",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKK702",
       "gmrs_expires": "2035-11-22"
     },
@@ -555,7 +555,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-12-13",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "miller|barry": {
       "name": "Barry Miller",
@@ -564,7 +564,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-06-30",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKW453",
       "gmrs_expires": "2035-12-23"
     },
@@ -575,7 +575,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-03-21",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "nelson|peter": {
       "name": "Peter Nelson",
@@ -584,7 +584,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2032-09-24",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRYI847",
       "gmrs_expires": "2033-08-16"
     },
@@ -595,7 +595,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-12-23",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRUK656",
       "gmrs_expires": "2032-09-07"
     },
@@ -606,7 +606,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-03-17",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "pavelcik|joe": {
       "name": "Joe Pavelcik",
@@ -615,7 +615,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2034-05-31",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSAC379",
       "gmrs_expires": "2034-01-04"
     },
@@ -626,7 +626,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2027-09-20",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "peters|john": {
       "name": "John Peters",
@@ -635,7 +635,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2028-11-30",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "petrosky|francis": {
       "name": "Francis Petrosky",
@@ -644,7 +644,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2033-11-16",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "pierson|mark": {
       "name": "Mark Pierson",
@@ -653,7 +653,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2031-10-13",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WROB835",
       "gmrs_expires": "2031-09-22"
     },
@@ -664,7 +664,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2030-12-23",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRZX372",
       "gmrs_expires": "2033-12-23"
     },
@@ -675,7 +675,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2027-03-03",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKQ941",
       "gmrs_expires": "2035-12-04"
     },
@@ -686,7 +686,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2032-11-01",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSAE291",
       "gmrs_expires": "2034-01-09"
     },
@@ -697,7 +697,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2031-08-03",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "pyzdrowski|laura": {
       "name": "Laura Pyzdrowski",
@@ -706,7 +706,7 @@
       "class": "Technician",
       "status": "Expired",
       "expires": "2021-12-10",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "quarrick|johnf": {
       "name": "John F Quarrick",
@@ -715,7 +715,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-04-17",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "quarrick|johnp": {
       "name": "John P Quarrick",
@@ -724,7 +724,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2034-03-19",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "regal|terry": {
       "name": "Terry Regal",
@@ -733,7 +733,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2034-02-07",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRYP571",
       "gmrs_expires": "2033-09-06"
     },
@@ -744,7 +744,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-03-13",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSAK354",
       "gmrs_expires": "2034-01-24"
     },
@@ -755,7 +755,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2036-09-20",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSLF693",
       "gmrs_expires": "2036-01-21"
     },
@@ -766,7 +766,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-12-14",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "ruskuski|gary": {
       "name": "Gary Ruskuski",
@@ -775,7 +775,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2034-07-03",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "sandusky|eric": {
       "name": "Eric Sandusky",
@@ -784,7 +784,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2034-08-24",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "scaglion|richard": {
       "name": "Richard Scaglion",
@@ -793,7 +793,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2031-10-22",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKY975",
       "gmrs_expires": "2035-12-30"
     },
@@ -804,7 +804,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2036-01-11",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "sesler|valerie": {
       "name": "Valerie Sesler",
@@ -813,7 +813,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2027-02-21",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "shafer|tiny": {
       "name": "\u201cTiny\u201d Shafer",
@@ -822,7 +822,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2028-09-17",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKW765",
       "gmrs_expires": "2035-12-23"
     },
@@ -833,7 +833,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2031-09-03",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKW452",
       "gmrs_expires": "2035-12-23"
     },
@@ -844,7 +844,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-02-07",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "sickles|cory": {
       "name": "Cory Sickles",
@@ -853,7 +853,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2036-04-11",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSHM438",
       "gmrs_expires": "2035-03-15"
     },
@@ -864,7 +864,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2027-09-01",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "sikora|richard": {
       "name": "Richard Sikora",
@@ -873,7 +873,7 @@
       "class": "Advanced",
       "status": "Active",
       "expires": "2036-07-07",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKW648",
       "gmrs_expires": "2035-12-23"
     },
@@ -884,7 +884,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-05-18",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRTH298",
       "gmrs_expires": "2032-06-16"
     },
@@ -895,7 +895,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2028-10-15",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKJ947",
       "gmrs_expires": "2035-11-21"
     },
@@ -906,7 +906,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2033-05-13",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "stickle|allen": {
       "name": "Allen Stickle",
@@ -915,7 +915,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2033-02-16",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "suchevits|mary": {
       "name": "Mary Suchevits",
@@ -924,7 +924,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2035-12-11",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "syner|george": {
       "name": "George Syner",
@@ -933,7 +933,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2029-03-02",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "syner|john": {
       "name": "John Syner",
@@ -942,7 +942,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2033-09-07",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "sypolt|dave": {
       "name": "Dave Sypolt",
@@ -951,7 +951,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2034-09-03",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "talkington|bill": {
       "name": "Bill Talkington",
@@ -960,7 +960,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2035-05-08",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKQ965",
       "gmrs_expires": "2035-12-04"
     },
@@ -971,7 +971,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2032-02-03",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "thomas|wayne": {
       "name": "Wayne Thomas",
@@ -980,7 +980,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2028-10-27",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "thomson|pierre": {
       "name": "Pierre Thomson",
@@ -989,7 +989,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2032-07-28",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "tomasic|david": {
       "name": "David Tomasic",
@@ -998,7 +998,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2027-02-24",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSIS487",
       "gmrs_expires": "2035-06-14"
     },
@@ -1009,7 +1009,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2029-12-07",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "tressler|guy": {
       "name": "Guy Tressler",
@@ -1018,7 +1018,7 @@
       "class": "Advanced",
       "status": "Active",
       "expires": "2033-10-26",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "ulery|don": {
       "name": "Don Ulery",
@@ -1027,7 +1027,7 @@
       "class": "General",
       "status": "Active",
       "expires": "2034-05-11",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "urban|brandon": {
       "name": "Brandon Urban",
@@ -1036,7 +1036,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2035-12-11",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSJY890",
       "gmrs_expires": "2035-09-09"
     },
@@ -1047,7 +1047,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2028-06-30",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSCJ858",
       "gmrs_expires": "2034-04-12"
     },
@@ -1058,7 +1058,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2032-08-23",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "werkmeister|dan": {
       "name": "Dan Werkmeister",
@@ -1067,7 +1067,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2033-03-08",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WRCZ363",
       "gmrs_expires": "2029-03-05"
     },
@@ -1078,7 +1078,7 @@
       "class": "Extra",
       "status": "Active",
       "expires": "2030-12-23",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSKH544",
       "gmrs_expires": "2035-11-19"
     },
@@ -1089,7 +1089,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2036-10-27",
-      "checked": "2026-12-29"
+      "checked": "2026-12-30"
     },
     "wilt|david": {
       "name": "David Wilt",
@@ -1098,7 +1098,7 @@
       "class": "Technician",
       "status": "Active",
       "expires": "2036-05-06",
-      "checked": "2026-12-29",
+      "checked": "2026-12-30",
       "gmrs": "WSOB776",
       "gmrs_expires": "2036-08-29"
     }
